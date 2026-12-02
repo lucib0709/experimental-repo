@@ -26,29 +26,53 @@
   };
 
   // ---------- pronunție ----------
+  // Alegem o voce engleză, preferând vocile instalate local (merg și fără internet).
   const voices = {};
+  const hasTTS = "speechSynthesis" in window;
   const pickVoices = () => {
     const vs = speechSynthesis.getVoices();
-    voices["en-GB"] = vs.find(v => v.lang === "en-GB") || vs.find(v => v.lang.startsWith("en")) || null;
+    const en = vs.filter(v => /^en([-_]|$)/i.test(v.lang));
+    const gb = en.filter(v => /^en[-_]GB/i.test(v.lang));
+    voices["en-GB"] = gb.find(v => v.localService) || gb[0] || en.find(v => v.localService) || en[0] || null;
   };
-  if ("speechSynthesis" in window) { pickVoices(); speechSynthesis.onvoiceschanged = pickVoices; }
-  const speak = (text, lang) => {
-    if (!("speechSynthesis" in window)) return;
-    speechSynthesis.cancel();
+  if (hasTTS) { pickVoices(); speechSynthesis.addEventListener("voiceschanged", pickVoices); }
+  const voiceReady = () => hasTTS && !!voices["en-GB"];
+
+  const VOICE_HELP = `<b>🔇 Browserul nu are o voce în engleză, așa că nu poate citi cu voce tare.</b><br>
+    Încearcă: <b>Firefox</b> sau <b>Microsoft Edge</b>, telefonul (Android / iPhone),
+    sau, pe Linux, pornește Chrome cu <code>google-chrome --enable-speech-dispatcher</code>.`;
+  let toastTimer;
+  const showVoiceHelp = () => {
+    let t = document.getElementById("voiceToast");
+    if (!t) { t = document.createElement("div"); t.id = "voiceToast"; t.className = "toast"; document.body.appendChild(t); }
+    t.innerHTML = VOICE_HELP; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 9000);
+  };
+
+  const makeUtterance = (text, lang, rate) => {
     const u = new SpeechSynthesisUtterance(text.replace(/ – /g, ", "));
-    u.lang = lang; u.rate = 0.85; if (voices[lang]) u.voice = voices[lang];
-    speechSynthesis.speak(u);
+    u.lang = lang; u.rate = rate; if (voices[lang]) u.voice = voices[lang];
+    return u;
+  };
+  const speak = (text, lang) => {
+    if (!voiceReady()) { if (hasTTS) pickVoices(); if (!voiceReady()) { showVoiceHelp(); return; } }
+    speechSynthesis.cancel();
+    // mică pauză după cancel(): Chrome pierde uneori o rostire pornită imediat după oprire
+    setTimeout(() => speechSynthesis.speak(makeUtterance(text, lang, 0.85)), 60);
   };
   let currentSubject = null;
   let playToken = 0; // se schimbă la oprire / navigare, ca să întrerupă pistele în curs
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  // Rostește și așteaptă finalul. Întoarce true dacă s-a auzit ceva.
   const sayAsync = (text, lang, rate = 0.85) => new Promise(res => {
-    if (!("speechSynthesis" in window)) return setTimeout(res, 800);
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang; u.rate = rate; if (voices[lang]) u.voice = voices[lang];
-    let done = false; const fin = () => { if (!done) { done = true; res(); } };
-    u.onend = fin; u.onerror = fin;
-    setTimeout(fin, 1500 + text.length * 120); // siguranță dacă browserul nu trimite „onend”
+    if (!voiceReady()) return setTimeout(() => res(false), 900 + text.length * 60);
+    const u = makeUtterance(text, lang, rate);
+    let done = false, started = false;
+    const fin = (ok) => { if (!done) { done = true; res(ok); } };
+    u.onstart = () => { started = true; };
+    u.onend = () => fin(true);
+    u.onerror = (e) => fin(e.error === "interrupted" || e.error === "canceled" ? started : false);
+    setTimeout(() => fin(started), 2500 + text.length * 130); // siguranță dacă nu vine „onend”
     speechSynthesis.speak(u);
   });
   const speakBtn = (text) => currentSubject && currentSubject.speakLang
@@ -267,21 +291,27 @@
         const token = playToken;
         b.textContent = "■"; b.classList.add("on");
         box.hidden = false;
+        if (hasTTS) pickVoices();
+        const muted = !voiceReady();
+        let heardAny = false;
+        await wait(80); // lasă cancel() să se termine înainte de prima rostire
         if (track.frames && story.length) showFrame(0);
         for (const line of track.lines) {
           const l = typeof line === "string" ? { en: line } : line;
           if (token !== playToken) return;
           if (l.w !== undefined) flashWord(l.w);
           if (l.frame !== undefined) showFrame(l.frame);
-          box.innerHTML = `<div class="np-en">${esc(l.en)}</div>${l.ro ? `<div class="np-ro">${esc(l.ro)}</div>` : ""}`;
-          await sayAsync(l.en, subject.speakLang, track.rate || 0.85);
+          box.innerHTML = `<div class="np-en">${esc(l.en)}</div>${l.ro ? `<div class="np-ro">${esc(l.ro)}</div>` : ""}`
+            + (muted ? `<div class="np-help">${VOICE_HELP}</div>` : "");
+          heardAny = (await sayAsync(l.en, subject.speakLang, track.rate || 0.85)) || heardAny;
+          if (!heardAny && !muted && token === playToken) box.insertAdjacentHTML("beforeend", `<div class="np-help">${VOICE_HELP}</div>`);
           if (token !== playToken) return;
           if (track.repeat) {
             box.insertAdjacentHTML("beforeend", `<div class="np-repeat">🗣️ Acum tu! Repetă.</div>`);
             await wait(track.pause || 2200);
           } else await wait(track.gap || 350);
         }
-        if (token === playToken) { stop(); }
+        if (token === playToken) stop();
       });
     }
 

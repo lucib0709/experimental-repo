@@ -319,3 +319,14 @@ button.chip:hover { border-color: var(--grade); }
 .np-en { font-family: "Baloo 2"; font-size: 1.6rem; font-weight: 800; }
 .np-ro { color: var(--muted); font-weight: 700; }
 .np-repeat { margin-top: 6px; font-weight: 800; }
+
+/* ---------- Mesaj când browserul nu are voce ---------- */
+.np-help, .toast { font-size: .92rem; font-weight: 600; line-height: 1.45; text-align: left; }
+.np-help { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 2px dashed var(--bad); }
+.np-help code, .toast code { background: rgba(0,0,0,.08); padding: 1px 6px; border-radius: 6px; font-size: .85em; word-break: break-all; }
+.toast {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 50;
+  width: min(560px, calc(100% - 32px)); padding: 14px 16px; border-radius: 16px;
+  background: var(--card); color: var(--ink); border: 2px solid var(--bad); box-shadow: 0 10px 30px rgba(0,0,0,.2);
+}
+.toast[hidden] { display: none; }
