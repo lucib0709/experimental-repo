@@ -385,3 +385,11 @@ button.chip:hover { border-color: var(--grade); }
 .rule { background: var(--bg); border: 2px dashed var(--line); border-radius: 16px; padding: 12px 16px; text-align: center; font-family: "Baloo 2"; font-size: 1.2rem; line-height: 1.6; }
 .explain-item > div { padding: 18px; }
 @media (max-width: 520px) { .explain { padding: 12px; } .clue { font-size: 1.3rem; } }
+
+/* ---------- Exercițiu de test sub explicație ---------- */
+.try-box { margin-top: 18px; border-color: var(--grade); }
+.try-box h2 { text-align: center; margin: 0 0 4px; }
+.hints { display: grid; gap: 6px; margin: 4px 0 8px; }
+.hint-line { background: color-mix(in srgb, #ffd54f 30%, var(--card)); border-radius: 12px; padding: 8px 12px; font-weight: 700; }
+.multi-in.v-a input { border-color: #e53935; } .multi-in.v-b input { border-color: #1e88e5; } .multi-in.v-c input { border-color: #43a047; }
+.multi-in input.correct { border-color: var(--good) !important; } .multi-in input.wrong { border-color: var(--bad) !important; }

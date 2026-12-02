@@ -223,7 +223,7 @@
           done: true }
       ];
       const st = steps[step];
-      panel.innerHTML = `
+      box.innerHTML = `
         <div class="explain">
           <div class="explain-head">
             <h2>${ex.icon} ${esc(ex.title)}</h2>
@@ -245,7 +245,7 @@
           </div>
           <div class="explain-actions">
             <button class="btn ghost" id="newEx">🎲 Alt exemplu</button>
-            <a class="btn ghost" href="#/${subject.id}/${grade.id}/practice">✏️ Exersează și tu</a>
+            <button class="btn ghost" id="tryBtn">✏️ Exersează și tu</button>
           </div>
           <div class="rule">
             <b>Regula pe scurt:</b><br>
@@ -254,11 +254,72 @@
             ${colorLetters("b = (a + b) − a")}
           </div>
         </div>`;
-      panel.querySelectorAll("[data-go]").forEach(bt => bt.onclick = () => { step += +bt.dataset.go; draw(); });
-      panel.querySelectorAll(".dot").forEach(bt => bt.onclick = () => { step = +bt.dataset.i; draw(); });
-      panel.querySelector("#newEx").onclick = () => { v = ex.random(); step = 0; draw(); };
+      box.querySelectorAll("[data-go]").forEach(bt => bt.onclick = () => { step += +bt.dataset.go; draw(); });
+      box.querySelectorAll(".dot").forEach(bt => bt.onclick = () => { step = +bt.dataset.i; draw(); });
+      box.querySelector("#newEx").onclick = () => { v = ex.random(); step = 0; draw(); };
+      box.querySelector("#tryBtn").onclick = () => { newTry(); tryBox.scrollIntoView({ behavior: "smooth", block: "start" }); };
     };
+
+    // --- exercițiu de test, pe aceeași pagină (nu se șterge când schimbi pașii explicației) ---
+    let t, hints = 0, solved = 0, tries = 0;
+    const newTry = () => { t = ex.random(); hints = 0; renderTry(); };
+    const renderTry = () => {
+      const S = t.a + t.b + t.c, X = t.a + t.b, Y = t.b + t.c;
+      const HINTS = [
+        `Află întâi ${colorLetters("c")}: din tot scoate ${colorLetters("a + b")} → ${colorLetters(`c = ${S} − ${X}`)}`,
+        `Apoi ${colorLetters("a")}: din tot scoate ${colorLetters("b + c")} → ${colorLetters(`a = ${S} − ${Y}`)}`,
+        `La final ${colorLetters("b")}: din ${colorLetters("a + b")} scoate ${colorLetters("a")} → ${colorLetters(`b = ${X} − a`)}`
+      ];
+      tryBox.innerHTML = `
+        <div class="explain try-box">
+          <h2>✏️ Acum încearcă tu!</h2>
+          <div class="qnum" style="text-align:center">Rezolvate corect: <b>${solved}</b> din ${tries}</div>
+          <div class="clues">${[`a + b + c = ${S}`, `a + b = ${X}`, `b + c = ${Y}`].map(l => `<div class="clue">${colorLetters(l)}</div>`).join("")}</div>
+          <form class="multi-form" autocomplete="off">
+            <div class="multi-row">
+              ${["a", "b", "c"].map(k => `<label class="multi-in v-${k}"><span>${k} =</span><input data-k="${k}" inputmode="numeric" aria-label="${k}"></label>`).join("")}
+            </div>
+            <div class="explain-actions">
+              <button class="btn" type="submit">Verifică</button>
+              <button class="btn ghost" type="button" id="hintBtn" ${hints >= HINTS.length ? "disabled" : ""}>💡 Indiciu</button>
+              <button class="btn ghost" type="button" id="againBtn">🔄 Alt exercițiu</button>
+            </div>
+          </form>
+          <div class="hints">${HINTS.slice(0, hints).map((h, i) => `<div class="hint-line">${i + 1}. ${h}</div>`).join("")}</div>
+          <div class="feedback" style="text-align:center"></div>
+        </div>`;
+      const form = tryBox.querySelector("form"), fb = tryBox.querySelector(".feedback");
+      const inputs = [...tryBox.querySelectorAll(".multi-in input")];
+      tryBox.querySelector("#hintBtn").onclick = () => {
+        const vals = inputs.map(i => i.value);
+        hints++; renderTry();
+        tryBox.querySelectorAll(".multi-in input").forEach((i, k) => { i.value = vals[k]; });
+      };
+      tryBox.querySelector("#againBtn").onclick = newTry;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        if (inputs.some(i => i.value.trim() === "" || isNaN(+i.value.trim()))) { fb.textContent = "Completează toate cele trei numere 🙂"; return; }
+        const want = [t.a, t.b, t.c];
+        const res = inputs.map((i, k) => +i.value.trim() === want[k]);
+        inputs.forEach((i, k) => { i.classList.remove("correct", "wrong"); void i.offsetWidth; i.classList.add(res[k] ? "correct" : "wrong"); });
+        tries++;
+        if (res.every(Boolean)) {
+          solved++;
+          tryBox.querySelector(".qnum").innerHTML = `Rezolvate corect: <b>${solved}</b> din ${tries}`;
+          inputs.forEach(i => { i.disabled = true; });
+          fb.innerHTML = `🎉 Bravo! Verificare: ${t.a} + ${t.b} + ${t.c} = ${S} ✔ <br><button class="btn small" type="button" id="nextBtn">Următorul exercițiu →</button>`;
+          fb.querySelector("#nextBtn").onclick = newTry;
+        } else {
+          tryBox.querySelector(".qnum").innerHTML = `Rezolvate corect: <b>${solved}</b> din ${tries}`;
+          fb.innerHTML = `Mai încearcă 🙂 Căsuțele roșii nu sunt bune încă.${hints < HINTS.length ? " Poți cere un 💡 indiciu." : ""}`;
+        }
+      };
+    };
+
+    panel.innerHTML = `<div id="explainBox"></div><div id="tryBox"></div>`;
+    const box = panel.querySelector("#explainBox"), tryBox = panel.querySelector("#tryBox");
     draw();
+    newTry();
   }
 
   // ---------- lecții din manual ----------
