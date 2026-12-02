@@ -353,3 +353,35 @@ button.chip:hover { border-color: var(--grade); }
 .cd-in.correct { border-color: var(--good); background: color-mix(in srgb, var(--good) 15%, var(--bg)); }
 .cd-in.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 15%, var(--bg)); animation: shake .3s; }
 .quiz .column-op { --cell: clamp(30px, 8vw, 42px); margin-top: 0; }
+
+/* ---------- a, b, c colorate + exerciții cu mai multe răspunsuri ---------- */
+.letter { font-weight: 800; font-style: italic; padding: 0 2px; }
+.v-a { color: #e53935; } .v-b { color: #1e88e5; } .v-c { color: #43a047; }
+.clues { display: grid; gap: 6px; justify-content: center; margin: 12px 0; }
+.clue { font-family: "Baloo 2"; font-size: 1.6rem; font-weight: 700; text-align: center; background: var(--bg); border: 2px solid var(--line); border-radius: 14px; padding: 2px 18px; transition: opacity .3s; }
+.clue.faded { opacity: .35; }
+.multi-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+.multi-in { display: flex; align-items: center; gap: 8px; font-family: "Baloo 2"; font-size: 1.5rem; font-weight: 800; }
+.multi-in input { width: 110px; font: inherit; text-align: center; border: 3px solid currentColor; border-radius: 14px; padding: 4px 8px; background: var(--bg); color: var(--ink); }
+.multi-in input:focus { outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 25%, transparent); }
+.multi-in input.correct { border-color: var(--good); background: color-mix(in srgb, var(--good) 15%, var(--bg)); }
+.multi-in input.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 15%, var(--bg)); animation: shake .3s; }
+
+/* ---------- Explicații pas cu pas ---------- */
+.explain { background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); max-width: 760px; margin: 0 auto; }
+.explain-head h2 { margin: 0; text-align: center; font-size: clamp(1.5rem, 5vw, 2rem); }
+.bar-model { display: block; width: 100%; height: auto; margin: 4px 0 8px; }
+.explain-step { background: color-mix(in srgb, var(--grade) 18%, var(--card)); border-radius: 18px; padding: 14px 18px; margin-bottom: 14px; min-height: 150px; }
+.explain-step h3 { margin: 2px 0 6px; font-size: 1.4rem; }
+.explain-step p { margin: 0; font-size: 1.12rem; }
+.step-num { font-weight: 800; color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; }
+.calc { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 8px; }
+.calc-label { font-family: "Baloo 2"; font-size: 1.5rem; font-weight: 800; }
+.calc .column-op { margin: 4px 0; --cell: clamp(30px, 8vw, 42px); }
+.column-op .cd.cd-res { color: var(--good); }
+.celebrate { text-align: center; font-size: 2.4rem; margin-top: 8px; animation: pop .8s; }
+.explain-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
+.btn.ghost { background: var(--card); color: var(--ink); border: 2px solid var(--line); text-decoration: none; box-shadow: 0 3px 0 rgba(0,0,0,.08); }
+.rule { background: var(--bg); border: 2px dashed var(--line); border-radius: 16px; padding: 12px 16px; text-align: center; font-family: "Baloo 2"; font-size: 1.2rem; line-height: 1.6; }
+.explain-item > div { padding: 18px; }
+@media (max-width: 520px) { .explain { padding: 12px; } .clue { font-size: 1.3rem; } }

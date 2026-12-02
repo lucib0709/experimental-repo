@@ -8,7 +8,7 @@ SUBJECTS.push({
   icon: "🔢",
   hero: "Hai să ne jucăm cu numerele!",
   tagline: "Noțiuni explicate simplu, exerciții de calcul care nu se termină niciodată și quiz-uri.",
-  tabs: [["practice", "✏️ Exerciții"], ["cards", "📚 Noțiuni"], ["lessons", "🧠 Lecții"], ["quiz", "🎯 Quiz"], ["resources", "🔗 Resurse"]],
+  tabs: [["practice", "✏️ Exerciții"], ["explain", "💡 Explicații"], ["cards", "📚 Noțiuni"], ["lessons", "🧠 Lecții"], ["quiz", "🎯 Quiz"], ["resources", "🔗 Resurse"]],
   cardHint: "Apasă pe un cartonaș ca să vezi explicația.",
   cardQuiz: "front",
   grades: [
@@ -51,6 +51,7 @@ SUBJECTS.push({
     },
     {
       id: "clasa2", level: "Numere 0–1000",
+      explain: ["suma3"],   // explicații interactive (vezi EXPLAINERS în app.js)
       intro: "Numere până la 1000, adunări și scăderi cu trecere și începutul înmulțirii.",
       topics: [
         { title: "Înmulțirea", icon: "✖️", cards: [["înmulțirea", "adunarea repetată a aceluiași număr", "✖️"], ["3 × 4", "4 + 4 + 4 = 12", "🍪"], ["factori", "numerele care se înmulțesc", "🔢"], ["produs", "rezultatul înmulțirii", "🎯"], ["× 0", "orice număr înmulțit cu 0 dă 0", "0️⃣"]] },

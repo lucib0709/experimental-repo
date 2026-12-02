@@ -118,7 +118,8 @@
   // ---------- pagina clasei ----------
   function renderGrade(subject, grade, tab, sub) {
     const meta = GRADE_META.find(m => m.id === grade.id);
-    const tabs = subject.tabs.filter(([id]) => id !== "book" || (grade.book && grade.book.length));
+    const tabs = subject.tabs.filter(([id]) =>
+      (id !== "book" || (grade.book && grade.book.length)) && (id !== "explain" || (grade.explain && grade.explain.length)));
     if (!tabs.some(([id]) => id === tab)) tab = tabs[0][0];
     document.documentElement.style.setProperty("--grade", meta.color);
     app.innerHTML = `
@@ -136,8 +137,128 @@
       </nav>
       <section id="panel"></section>`;
     const panel = document.getElementById("panel");
-    const views = { book: renderBook, cards: renderCards, phrases: renderPhrases, lessons: renderLessons, practice: renderPractice, quiz: renderQuiz, resources: renderResources };
+    const views = { book: renderBook, explain: renderExplain, cards: renderCards, phrases: renderPhrases, lessons: renderLessons, practice: renderPractice, quiz: renderQuiz, resources: renderResources };
     views[tab](subject, grade, panel, meta, sub);
+  }
+
+  // ---------- explicații interactive, pas cu pas ----------
+  const EXPLAINERS = {
+    suma3: {
+      title: "Trei numere ascunse",
+      icon: "🕵️",
+      desc: "a + b + c, a + b și b + c sunt cunoscute. Cum aflăm a, b și c?",
+      example: () => ({ a: 228, b: 261, c: 437 }),
+      random: () => { const r = (x, y) => x + Math.floor(Math.random() * (y - x + 1)); const a = r(100, 399), b = r(100, 399); return { a, b, c: r(100, 999 - a - b) }; },
+      render: renderSuma3
+    }
+  };
+
+  function renderExplain(subject, grade, panel, meta, id) {
+    const list = grade.explain.filter(k => EXPLAINERS[k]);
+    if (!id || !EXPLAINERS[id]) {
+      if (list.length === 1) return EXPLAINERS[list[0]].render(subject, grade, panel, EXPLAINERS[list[0]]);
+      panel.innerHTML = `<h2 class="section-title">💡 Explicații pas cu pas</h2>
+        <div class="book-list">${list.map(k => `<a class="book-item explain-item" href="#/${subject.id}/${grade.id}/explain/${k}">
+          <div><strong>${EXPLAINERS[k].icon} ${esc(EXPLAINERS[k].title)}</strong><span class="ro">${esc(EXPLAINERS[k].desc)}</span></div></a>`).join("")}</div>`;
+      return;
+    }
+    EXPLAINERS[id].render(subject, grade, panel, EXPLAINERS[id]);
+  }
+
+  // a + b + c = S, a + b = X, b + c = Y — explicat cu un „model în bare” (ca o ciocolată tăiată în 3 bucăți)
+  function renderSuma3(subject, grade, panel, ex) {
+    let v = ex.example(), step = 0;
+    const COL = { a: "#ef5350", b: "#42a5f5", c: "#66bb6a" };
+
+    const draw = () => {
+      const { a, b, c } = v, S = a + b + c, X = a + b, Y = b + c;
+      const known = { a: step >= 4, b: step >= 5, c: step >= 2 };
+      const dim = { a: step === 2, b: step === 2 || step === 4, c: step === 4 };
+      // lățimi proporționale, dar destul de late ca să încapă textul
+      const W = 540, x0 = 30, minW = 120;
+      let ws = [a, b, c].map(n => Math.max(minW, W * n / S));
+      const k = W / ws.reduce((p, q) => p + q, 0); ws = ws.map(w => w * k);
+      const xs = [x0, x0 + ws[0], x0 + ws[0] + ws[1], x0 + W];
+      const by = 110, bh = 56;
+      const seg = (i, key) => `
+        <g opacity="${dim[key] ? 0.22 : 1}">
+          <rect x="${xs[i] + 2}" y="${by}" width="${ws[i] - 4}" height="${bh}" rx="10" fill="${COL[key]}" stroke="#2d2a32" stroke-width="3"/>
+          ${[...Array(4)].map((_, j) => `<path d="M${xs[i] + 2 + (ws[i] - 4) * (j + 1) / 5},${by + 4} L${xs[i] + 2 + (ws[i] - 4) * (j + 1) / 5},${by + bh - 4}" stroke="#00000022" stroke-width="2"/>`).join("")}
+          <text x="${xs[i] + ws[i] / 2}" y="${by + 37}" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="Baloo 2, sans-serif">${key} = ${known[key] ? (key === "a" ? a : key === "b" ? b : c) : "?"}</text>
+        </g>
+        ${dim[key] ? `<rect x="${xs[i] + 2}" y="${by}" width="${ws[i] - 4}" height="${bh}" rx="10" fill="none" stroke="#2d2a32" stroke-width="3" stroke-dasharray="8 6"/>
+          <text x="${xs[i] + ws[i] / 2}" y="${step === 4 ? by - 10 : by + bh + 22}" text-anchor="middle" font-size="15" font-weight="800" fill="#e53935" font-family="Nunito, sans-serif">o scoatem</text>` : ""}`;
+      const brace = (x1, x2, y, up, label, color, show) => !show ? "" : `
+        <path d="M${x1 + 4},${y + (up ? 14 : -14)} L${x1 + 4},${y} L${x2 - 4},${y} L${x2 - 4},${y + (up ? 14 : -14)}" fill="none" stroke="${color}" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="${(x1 + x2) / 2 - 62}" y="${up ? y - 32 : y + 6}" width="124" height="28" rx="14" fill="${color}"/>
+        <text x="${(x1 + x2) / 2}" y="${up ? y - 12 : y + 26}" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="Nunito, sans-serif">${label}</text>`;
+      const svgBars = `
+        <svg class="bar-model" viewBox="0 0 600 250" role="img" aria-label="Model în bare pentru a, b și c">
+          ${brace(xs[0], xs[3], 44, true, `toate = ${S}`, "#5e35b1", true)}
+          ${brace(xs[0], xs[2], 94, true, `a + b = ${X}`, "#ef6c00", step >= 1 && step !== 3 && step !== 4)}
+          ${brace(xs[1], xs[3], 182, false, `b + c = ${Y}`, "#00897b", step >= 3 && step !== 5)}
+          ${seg(0, "a")}${seg(1, "b")}${seg(2, "c")}
+        </svg>`;
+
+      const L = (k) => `<span class="v-${k} letter">${k}</span>`;
+      const steps = [
+        { t: "Avem trei numere ascunse",
+          h: `Gândește-te la o <b>ciocolată</b> 🍫 ruptă în trei bucăți: ${L("a")}, ${L("b")} și ${L("c")}. Nu știm cât e fiecare bucată, dar avem <b>trei indicii</b>.<br>Indiciul 1: toată ciocolata are <b>${S}</b> pătrățele.` },
+        { t: "Indiciul 2: a + b",
+          h: `Bucățile ${L("a")} și ${L("b")} puse la un loc au <b>${X}</b> pătrățele. Vezi acolada portocalie? Ea arată ${L("a")} + ${L("b")}.` },
+        { t: "Trucul: scoatem a + b din tot",
+          h: `Dacă din <b>toată</b> ciocolata (${S}) mâncăm bucățile ${L("a")} și ${L("b")} (${X}), ce rămâne? <b>Doar bucata ${L("c")}!</b>`,
+          calc: { top: S, bottom: X, res: c, label: `c = ${S} − ${X}` } },
+        { t: "Indiciul 3: b + c",
+          h: `Bucățile ${L("b")} și ${L("c")} puse la un loc au <b>${Y}</b> pătrățele. Vezi acolada verde de jos?` },
+        { t: "Același truc: scoatem b + c din tot",
+          h: `Din <b>toată</b> ciocolata (${S}) mâncăm ${L("b")} și ${L("c")} (${Y}). Rămâne <b>doar bucata ${L("a")}!</b>`,
+          calc: { top: S, bottom: Y, res: a, label: `a = ${S} − ${Y}` } },
+        { t: "Mai lipsește b",
+          h: `Știm că ${L("a")} + ${L("b")} = ${X} și acum știm că ${L("a")} = ${a}. Din ${X} scoatem ${L("a")} și rămâne ${L("b")}.`,
+          calc: { top: X, bottom: a, res: b, label: `b = ${X} − ${a}` } },
+        { t: "Verificăm! ✔",
+          h: `Adunăm toate trei bucățile: <b>${a} + ${b} + ${c} = ${S}</b>. Exact cât toată ciocolata! 🎉<br>
+              Am găsit: ${L("a")} = <b>${a}</b>, ${L("b")} = <b>${b}</b>, ${L("c")} = <b>${c}</b>.`,
+          done: true }
+      ];
+      const st = steps[step];
+      panel.innerHTML = `
+        <div class="explain">
+          <div class="explain-head">
+            <h2>${ex.icon} ${esc(ex.title)}</h2>
+            <div class="clues">${[`a + b + c = ${S}`, `a + b = ${X}`, `b + c = ${Y}`].map((l, i) =>
+              `<div class="clue ${i === 0 || (i === 1 && step >= 1) || (i === 2 && step >= 3) ? "" : "faded"}">${colorLetters(l)}</div>`).join("")}</div>
+          </div>
+          ${svgBars}
+          <div class="explain-step">
+            <div class="step-num">Pasul ${step + 1} din ${steps.length}</div>
+            <h3>${st.t}</h3>
+            <p>${st.h}</p>
+            ${st.calc ? `<div class="calc"><div class="calc-label">${colorLetters(st.calc.label)}</div>${columnHtml({ top: st.calc.top, bottom: st.calc.bottom, op: "−" }, st.calc.res)}</div>` : ""}
+            ${st.done ? `<div class="celebrate">⭐ 🍫 ⭐</div>` : ""}
+          </div>
+          <div class="story-nav">
+            <button class="btn" data-go="-1" ${step === 0 ? "disabled" : ""}>← Înapoi</button>
+            <div class="dots">${steps.map((_, i) => `<button class="dot" data-i="${i}" aria-current="${i === step}" aria-label="Pasul ${i + 1}"></button>`).join("")}</div>
+            <button class="btn" data-go="1" ${step === steps.length - 1 ? "disabled" : ""}>Pasul următor →</button>
+          </div>
+          <div class="explain-actions">
+            <button class="btn ghost" id="newEx">🎲 Alt exemplu</button>
+            <a class="btn ghost" href="#/${subject.id}/${grade.id}/practice">✏️ Exersează și tu</a>
+          </div>
+          <div class="rule">
+            <b>Regula pe scurt:</b><br>
+            ${colorLetters("c = (a + b + c) − (a + b)")}<br>
+            ${colorLetters("a = (a + b + c) − (b + c)")}<br>
+            ${colorLetters("b = (a + b) − a")}
+          </div>
+        </div>`;
+      panel.querySelectorAll("[data-go]").forEach(bt => bt.onclick = () => { step += +bt.dataset.go; draw(); });
+      panel.querySelectorAll(".dot").forEach(bt => bt.onclick = () => { step = +bt.dataset.i; draw(); });
+      panel.querySelector("#newEx").onclick = () => { v = ex.random(); step = 0; draw(); };
+    };
+    draw();
   }
 
   // ---------- lecții din manual ----------
@@ -447,12 +568,13 @@
   }
 
   // ---------- operații scrise în coloană ----------
-  // answer: "boxes" = căsuțe pentru fiecare cifră, "?" = semn de întrebare (la quiz)
+  // answer: "boxes" = căsuțe pentru fiecare cifră, "?" = semn de întrebare (la quiz), număr = rezultatul scris
   function columnHtml(col, answer) {
     const top = String(col.top), bottom = String(col.bottom);
-    const w = Math.max(top.length, bottom.length);
+    const w = Math.max(top.length, bottom.length, typeof answer === "number" ? String(answer).length : 0);
     const cells = (str) => [...str.padStart(w, " ")].map(d => `<span class="cd">${d === " " ? "" : d}</span>`).join("");
-    const last = answer === "boxes"
+    const last = typeof answer === "number" ? cells(String(answer)).replaceAll('class="cd"', 'class="cd cd-res"')
+      : answer === "boxes"
       ? [...Array(w)].map((_, i) => `<input class="cd-in" data-i="${i}" inputmode="numeric" aria-label="Cifra ${w - i} de la dreapta">`).join("")
       : `${"<span class=\"cd\"></span>".repeat(w - 1)}<span class="cd q">?</span>`;
     return `<div class="column-op" style="--w:${w}">
@@ -468,6 +590,7 @@
     const gen = PRACTICE[grade.id];
     let solved = 0, tries = 0, streak = 0, current = gen();
     const show = () => {
+      if (current.multi) return showMulti();
       const col = current.col;
       panel.innerHTML = `
         <div class="quiz practice">
@@ -536,8 +659,46 @@
         setTimeout(() => { current = gen(); show(); }, ok ? 900 : 2400);
       };
     };
+
+    // exerciții cu mai multe necunoscute (ex.: a, b, c)
+    const showMulti = () => {
+      const m = current.multi;
+      panel.innerHTML = `
+        <div class="quiz practice">
+          <div class="qnum">Corecte: <b>${solved}</b> din ${tries}${streak >= 3 ? ` · 🔥 ${streak} la rând` : ""}</div>
+          <div class="kind">${esc(current.kind)}</div>
+          <div class="clues">${current.lines.map(l => `<div class="clue">${colorLetters(esc(l))}</div>`).join("")}</div>
+          <form class="practice-form multi-form" autocomplete="off">
+            <div class="multi-row">
+              ${m.map(x => `<label class="multi-in v-${x.k}"><span>${x.k} =</span><input data-k="${x.k}" inputmode="numeric" aria-label="${x.k}"></label>`).join("")}
+            </div>
+            <div class="practice-row"><button class="btn" type="submit">Verifică</button></div>
+          </form>
+          <div class="feedback"></div>
+          ${current.explain ? `<p class="hint"><a href="#/${subject.id}/${grade.id}/explain/${current.explain}">💡 Nu știi cum? Vezi explicația pas cu pas</a></p>` : ""}
+        </div>`;
+      const form = panel.querySelector("form"), fb = panel.querySelector(".feedback");
+      const inputs = [...panel.querySelectorAll(".multi-in input")];
+      inputs[0].focus();
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        if (inputs.some(i => i.value.trim() === "" || isNaN(+i.value.trim()))) { fb.textContent = "Completează toate cele trei numere 🙂"; return; }
+        tries++;
+        const res = m.map((x, i) => +inputs[i].value.trim() === x.a);
+        const ok = res.every(Boolean);
+        if (ok) { solved++; streak++; } else streak = 0;
+        inputs.forEach((i, k) => { i.disabled = true; i.classList.add(res[k] ? "correct" : "wrong"); });
+        form.querySelector("button").disabled = true;
+        fb.innerHTML = ok ? pick(["Bravo! 🎉 Ai găsit toate numerele!", "Super detectiv! 🕵️", "Corect! 👏"])
+          : `Aproape! Corect era: ${m.map(x => `<b>${x.k} = ${x.a}</b>`).join(", ")}.`;
+        setTimeout(() => { current = gen(); show(); }, ok ? 1200 : 4000);
+      };
+    };
     show();
   }
+
+  // literele a, b, c colorate la fel peste tot (în exerciții și în explicații)
+  const colorLetters = (html) => html.replace(/\b([abc])\b/g, '<span class="v-$1 letter">$1</span>');
 
   // ---------- quiz ----------
   function numericChoices(a) {
@@ -566,7 +727,9 @@
     const gen = PRACTICE[grade.id];
     if (subject.id === "matematica" && gen) {
       while (qs.length < TOTAL) {
-        const p = gen(), opts = numericChoices(p.a);
+        const p = gen();
+        if (p.multi) { const x = pick(p.multi); p.a = x.a; p.q = `${p.lines.join(";  ")}.  Cât este ${x.k}?`; p.col = null; }
+        const opts = numericChoices(p.a);
         qs.push({ q: p.col ? (/^\d/.test(p.q) ? "Cât face?" : p.q) : `${p.q}${/[=?]/.test(p.q) ? "" : " = ?"}`, col: p.col, options: opts.map(fmtAns), answer: opts.indexOf(p.a) });
       }
     }

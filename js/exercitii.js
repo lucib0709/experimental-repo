@@ -30,6 +30,18 @@ const PRACTICE = (() => {
     do { b = +[...String(a)].map(d => rnd(0, +d)).join(""); } while (b === 0 || b === a);
     return sub(a, b, "Scădere fără împrumut");
   };
+  // a + b + c = S, a + b = X, b + c = Y  →  c = S − X, a = S − Y, b = X − a
+  const threeHidden = (lo, hi) => {
+    const a = rnd(lo, hi), b = rnd(lo, hi), c = rnd(lo, Math.min(hi * 2, 999 - a - b));
+    const S = a + b + c, X = a + b, Y = b + c;
+    return {
+      kind: "Trei numere ascunse", explain: "suma3",
+      lines: [`a + b + c = ${S}`, `a + b = ${X}`, `b + c = ${Y}`],
+      q: `a + b + c = ${S}; a + b = ${X}; b + c = ${Y}`,
+      multi: [{ k: "a", a }, { k: "b", a: b }, { k: "c", a: c }],
+      a
+    };
+  };
   const EMO = ["🍎", "⭐", "🐟", "🎈", "🌸", "🍪", "🚗", "🐞"];
 
   const G = {
@@ -59,7 +71,10 @@ const PRACTICE = (() => {
       () => { const a = rnd(2, 5), b = rnd(0, 10); return { q: `${a} × ${b}`, a: a * b, kind: "Înmulțire" }; },
       () => { const d = rnd(2, 5), c = rnd(1, 10); return { q: `${d * c} : ${d}`, a: c, kind: "Împărțire" }; },
       () => { const c = rnd(300, 900), a = rnd(100, c - 50); return { q: `? + ${a} = ${c}`, a: c - a, kind: "Numărul care lipsește" }; },
-      () => { const n = rnd(5, 49) * 2; return { q: `Jumătate din ${n}`, a: n / 2, kind: "Jumătatea" }; }
+      () => { const n = rnd(5, 49) * 2; return { q: `Jumătate din ${n}`, a: n / 2, kind: "Jumătatea" }; },
+      () => threeHidden(100, 399),   // numere de trei cifre
+      () => threeHidden(100, 399),
+      () => threeHidden(12, 99)      // variantă mai ușoară
     ],
     clasa3: [
       () => { const a = rnd(2, 10), b = rnd(2, 10); return { q: `${a} × ${b}`, a: a * b, kind: "Tabla înmulțirii" }; },
