@@ -1,19 +1,4 @@
-// Materiale pe clase, aliniate la programa școlară de Limba modernă 1 (Engleză)
-// și la nivelurile CEFR / examenele Cambridge English for Young Learners.
-// Fiecare clasă: teme de vocabular (cu emoji), expresii utile, gramatică, resurse externe.
-
-const RESOURCES = {
-  bcKids: { name: "British Council – LearnEnglish Kids", url: "https://learnenglishkids.britishcouncil.org/", desc: "Cântece, povești, jocuri și fișe gratuite pentru copii." },
-  bcTeens: { name: "British Council – LearnEnglish Teens", url: "https://learnenglishteens.britishcouncil.org/", desc: "Gramatică, vocabular și lecturi pentru 13–17 ani." },
-  starters: { name: "Cambridge Pre A1 Starters", url: "https://www.cambridgeenglish.org/exams-and-tests/qualifications/young-learners/starters/", desc: "Exemple de teste și lista de cuvinte pentru nivelul Starters." },
-  movers: { name: "Cambridge A1 Movers", url: "https://www.cambridgeenglish.org/exams-and-tests/qualifications/young-learners/movers/", desc: "Exemple de teste și lista de cuvinte pentru nivelul Movers." },
-  flyers: { name: "Cambridge A2 Flyers", url: "https://www.cambridgeenglish.org/exams-and-tests/qualifications/young-learners/flyers/", desc: "Exemple de teste pentru nivelul Flyers." },
-  ket: { name: "Cambridge A2 Key for Schools", url: "https://www.cambridgeenglish.org/exams-and-tests/qualifications/schools/key-for-schools/", desc: "Teste de exersare pentru nivelul A2 (KET)." },
-  pet: { name: "Cambridge B1 Preliminary for Schools", url: "https://www.cambridgeenglish.org/exams-and-tests/qualifications/schools/preliminary-for-schools/", desc: "Teste de exersare pentru nivelul B1 (PET)." },
-  manuale: { name: "Manuale digitale (manuale.edu.ro)", url: "https://www.manuale.edu.ro/", desc: "Manualele școlare aprobate de Ministerul Educației, în format digital." },
-  superSimple: { name: "Super Simple Songs (YouTube)", url: "https://www.youtube.com/@SuperSimpleSongs", desc: "Cântece simple pentru cei mici: culori, numere, rutine." },
-  bbcBitesize: { name: "BBC Learning English", url: "https://www.bbc.co.uk/learningenglish/", desc: "Lecții scurte de gramatică, vocabular și pronunție." }
-};
+// Engleză – aliniat la programa de Limba modernă 1 și la nivelurile CEFR / Cambridge Young Learners.
 
 const GRADES = [
   {
@@ -405,3 +390,25 @@ const GRAMMAR_QUIZ = {
     { q: "It was raining. ___, we went for a walk.", options: ["However", "Therefore", "Because"], answer: 0 }
   ]
 };
+
+SUBJECTS.push({
+  id: "engleza",
+  name: "Engleză",
+  icon: "🇬🇧",
+  speakLang: "en-GB",
+  tagline: "Cuvinte noi, expresii, gramatică pe înțeles și quiz-uri distractive.",
+  hero: "Hello! Hai să învățăm engleză!",
+  tabs: [["cards", "📚 Vocabular"], ["phrases", "💬 Expresii"], ["lessons", "🧠 Gramatică"], ["quiz", "🎯 Quiz"], ["resources", "🔗 Resurse"]],
+  cardHint: "Apasă pe un cartonaș ca să vezi traducerea. Apasă 🔊 ca să auzi cuvântul.",
+  cardQuiz: "both",
+  grades: GRADES.map(g => ({
+    id: g.id,
+    level: "Nivel " + g.level,
+    intro: g.intro,
+    topics: g.topics.map(t => ({ title: t.title, icon: t.icon, cards: t.words })),
+    phrases: g.phrases,
+    lessons: g.grammar,
+    quiz: GRAMMAR_QUIZ[g.id] || [],
+    resources: g.resources
+  }))
+});

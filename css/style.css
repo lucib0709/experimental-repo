@@ -87,8 +87,8 @@ main { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 8px cla
 .grade-head h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.4rem); }
 .grade-head p { margin: 4px 0 0; max-width: 620px; }
 .grade-head .lvl { display: inline-block; background: rgba(255,255,255,.7); border-radius: 999px; padding: 2px 12px; font-weight: 800; font-size: .85rem; }
-.back { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px; font-weight: 800; text-decoration: none; color: var(--muted); }
-.back:hover { color: var(--ink); }
+.back-link { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px; font-weight: 800; text-decoration: none; color: var(--muted); }
+.back-link:hover { color: var(--ink); }
 
 .tabs { display: flex; gap: 8px; margin: 20px 0 18px; overflow-x: auto; padding-bottom: 6px; }
 .tab {
@@ -186,3 +186,37 @@ main { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 8px cla
   .grade-card h2 { font-size: 1.15rem; }
   .cards { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- Meniul de materii ---------- */
+.subject-nav {
+  display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none;
+  max-width: 1100px; width: 100%; margin: 0 auto; padding: 4px clamp(16px, 4vw, 40px) 10px;
+}
+.subject-nav::-webkit-scrollbar { display: none; }
+.subject {
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; text-decoration: none;
+  background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 16px;
+  padding: 8px 16px; font-weight: 800; box-shadow: 0 3px 0 rgba(0,0,0,.06);
+}
+.subject span { font-size: 1.3rem; }
+.subject:hover { border-color: var(--accent); }
+.subject[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.grade-card { text-decoration: none; }
+
+/* ---------- Cartonașe cu explicații mai lungi ---------- */
+.flip { height: 190px; }
+.face.back .ro.long { font-size: .95rem; line-height: 1.3; }
+.face.back .small { font-size: .8rem; font-weight: 800; opacity: .7; }
+
+/* ---------- Exerciții cu răspuns scris ---------- */
+.practice .question { font-size: 2.2rem; justify-content: center; margin: 18px 0; }
+.practice-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.answer {
+  width: 160px; font: inherit; font-size: 1.6rem; font-weight: 800; text-align: center;
+  border: 3px solid var(--line); border-radius: 16px; padding: 8px 12px; background: var(--bg); color: var(--ink);
+}
+.answer:focus { outline: none; border-color: var(--grade); }
+.answer.correct { border-color: var(--good); background: color-mix(in srgb, var(--good) 15%, var(--bg)); }
+.answer.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 15%, var(--bg)); animation: shake .3s; }
+.practice .feedback { text-align: center; }
+.practice .hint { text-align: center; margin-top: 10px; }
