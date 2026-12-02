@@ -330,3 +330,26 @@ button.chip:hover { border-color: var(--grade); }
   background: var(--card); color: var(--ink); border: 2px solid var(--bad); box-shadow: 0 10px 30px rgba(0,0,0,.2);
 }
 .toast[hidden] { display: none; }
+
+/* ---------- Operații în coloană ---------- */
+.kind { text-align: center; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; margin-top: 4px; }
+.word-problem { text-align: center; font-size: 1.15rem; font-weight: 700; margin: 10px 0 0; }
+.column-op {
+  --cell: clamp(34px, 9vw, 48px);
+  display: grid; grid-template-columns: calc(var(--cell) * .8) repeat(var(--w), var(--cell));
+  justify-content: center; align-items: center; row-gap: 4px;
+  margin: 16px auto 10px; font-family: "Baloo 2", monospace; font-weight: 800; font-size: calc(var(--cell) * .85);
+}
+.column-op .cd, .column-op .cop { text-align: center; line-height: 1.15; }
+.column-op .cop { color: var(--muted); }
+.column-op .cd.q { color: var(--grade); filter: brightness(.8); }
+.column-op .cline { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--ink); margin: 2px 0 4px; }
+.cd-in {
+  width: calc(var(--cell) - 6px); height: calc(var(--cell) * 1.15); margin: 0 3px; padding: 0;
+  font: inherit; text-align: center; color: var(--ink); background: var(--bg);
+  border: 3px solid var(--line); border-radius: 10px;
+}
+.cd-in:focus { outline: none; border-color: var(--grade); box-shadow: 0 0 0 3px color-mix(in srgb, var(--grade) 35%, transparent); }
+.cd-in.correct { border-color: var(--good); background: color-mix(in srgb, var(--good) 15%, var(--bg)); }
+.cd-in.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 15%, var(--bg)); animation: shake .3s; }
+.quiz .column-op { --cell: clamp(30px, 8vw, 42px); margin-top: 0; }

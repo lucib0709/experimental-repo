@@ -344,7 +344,7 @@ const GRAMMAR_QUIZ = {
     { q: "I ___ bananas. 🍌😋", options: ["like", "likes", "liking"], answer: 0 },
     { q: "___ is my father.", options: ["This", "These", "Are"], answer: 0 }
   ],
-  clasa2: [
+  pregatitoare: [
     { q: "I ___ got a dog.", options: ["have", "has", "am"], answer: 0 },
     { q: "Fish ___ fly.", options: ["can't", "can", "is"], answer: 0 },
     { q: "The cat is ___ the bed. (sub)", options: ["under", "on", "in"], answer: 0 }
@@ -394,7 +394,7 @@ const GRAMMAR_QUIZ = {
 // Lecții după manual: ilustrații originale (generate cu tools/ilustratii.py) + audio + zone pe imagine pentru jocul „Find it!”.
 // Zonele sunt dreptunghiuri în procente din imagine: [x1, y1, x2, y2].
 const BOOK_LESSONS = {
-  clasa2: [
+  pregatitoare: [
     {
       id: "u4-l1",
       unit: 4, lesson: 1,

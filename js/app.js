@@ -8,7 +8,7 @@
   const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const fmtAns = (n) => String(n).replace("-", "−");
+  const fmtAns = (n) => String(n).replace("-", "−").replace(".", ",");
   const fmt = (n) => (n < 0 ? "(" + String(n).replace("-", "−") + ")" : n >= 10000 ? n.toLocaleString("ro-RO") : String(n));
 
   // ---------- persistență (localStorage, cu fallback sigur) ----------
@@ -78,55 +78,7 @@
   const speakBtn = (text) => currentSubject && currentSubject.speakLang
     ? `<button class="speak" data-say="${esc(text)}" aria-label="Ascultă: ${esc(text)}">🔊</button>` : "";
 
-  // ---------- generatoare de exerciții (matematică) ----------
-  // fiecare întoarce { q: text, a: număr }
-  const PRACTICE = {
-    pregatitoare: () => { const a = rnd(0, 9), b = rnd(0, 10 - a); return Math.random() < .5 ? { q: `${a} + ${b}`, a: a + b } : { q: `${a + b} − ${b}`, a: a }; },
-    clasa1: () => pick([
-      () => { const a = rnd(2, 12), b = rnd(2, 20 - a); return { q: `${a} + ${b}`, a: a + b }; },
-      () => { const a = rnd(10, 20), b = rnd(1, a); return { q: `${a} − ${b}`, a: a - b }; },
-      () => { const a = rnd(1, 9) * 10, b = rnd(1, 9) * 10; return a + b <= 100 ? { q: `${a} + ${b}`, a: a + b } : { q: `${Math.max(a, b)} − ${Math.min(a, b)}`, a: Math.abs(a - b) }; }
-    ])(),
-    clasa2: () => pick([
-      () => { const a = rnd(100, 600), b = rnd(10, 399); return { q: `${a} + ${b}`, a: a + b }; },
-      () => { const a = rnd(200, 999), b = rnd(10, a); return { q: `${a} − ${b}`, a: a - b }; },
-      () => { const a = rnd(2, 5), b = rnd(0, 10); return { q: `${a} × ${b}`, a: a * b }; }
-    ])(),
-    clasa3: () => pick([
-      () => { const a = rnd(2, 10), b = rnd(2, 10); return { q: `${a} × ${b}`, a: a * b }; },
-      () => { const b = rnd(2, 10), c = rnd(2, 10); return { q: `${b * c} : ${b}`, a: c }; },
-      () => { const a = rnd(1000, 6000), b = rnd(100, 3999); return { q: `${fmt(a)} + ${fmt(b)}`, a: a + b }; }
-    ])(),
-    clasa4: () => pick([
-      () => { const a = rnd(2, 50), b = rnd(2, 9), c = rnd(2, 9); return { q: `${a} + ${b} × ${c}`, a: a + b * c }; },
-      () => { const b = rnd(2, 9), c = rnd(2, 9), a = rnd(1, 20); return { q: `(${a} + ${b}) × ${c}`, a: (a + b) * c }; },
-      () => { const a = rnd(12, 99), b = rnd(2, 9); return { q: `${a} × ${b}`, a: a * b }; },
-      () => { const d = pick([2, 4, 5, 10]), n = d * rnd(2, 12), k = rnd(1, d - 1); return { q: `${k}/${d} din ${n}`, a: n / d * k }; }
-    ])(),
-    clasa5: () => pick([
-      () => { const a = rnd(2, 10), e = a > 5 ? 2 : rnd(2, 3); return { q: `${a}${e === 2 ? "²" : "³"}`, a: a ** e }; },
-      () => { const a = rnd(2, 5), b = rnd(1, 20); return { q: `${a}² + ${b}`, a: a * a + b }; },
-      () => { const e1 = rnd(1, 4), e2 = rnd(1, 4); return { q: `2^${e1} × 2^${e2} = 2^?`, a: e1 + e2 }; },
-      () => { const a = rnd(2, 9) * 10, b = rnd(1, 9); return { q: `${a} : 10 + ${b} × 0`, a: a / 10 }; }
-    ])(),
-    clasa6: () => pick([
-      () => { const a = -rnd(1, 20), b = rnd(1, 20); return { q: `${fmt(a)} + ${b}`, a: a + b }; },
-      () => { const a = rnd(1, 15), b = -rnd(1, 15); return { q: `${a} − ${fmt(b)}`, a: a - b }; },
-      () => { const a = -rnd(2, 9), b = pick([-1, 1]) * rnd(2, 9); return { q: `${fmt(a)} × ${fmt(b)}`, a: a * b }; },
-      () => { const p = pick([10, 20, 25, 50, 75]), n = 20 * rnd(1, 15); return { q: `${p}% din ${n}`, a: p * n / 100 }; }
-    ])(),
-    clasa7: () => pick([
-      () => { const x = rnd(-5, 10), a = rnd(2, 6), b = rnd(-10, 15); return { q: `${a}x ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${a * x + b}, x = ?`, a: x }; },
-      () => { const k = rnd(2, 15); return { q: `√${k * k}`, a: k }; },
-      () => { const [p, q, r] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15]]); return { q: `catete ${p} și ${q} → ipotenuza = ?`, a: r }; }
-    ])(),
-    clasa8: () => pick([
-      () => { const a = rnd(-4, 5) || 2, b = rnd(-9, 9), x = rnd(-4, 5); return { q: `f(x) = ${a}x ${b < 0 ? "−" : "+"} ${Math.abs(b)}, f(${x}) = ?`, a: a * x + b }; },
-      () => { const a = rnd(2, 9), b = rnd(1, 5); return { q: `(${a} + ${b})² − ${a}² − ${b}²`, a: 2 * a * b }; },
-      () => { const x = rnd(-6, 9), a = rnd(2, 5), b = rnd(1, 6); return { q: `${a}(x + ${b}) = ${a * (x + b)}, x = ?`, a: x }; },
-      () => { const l = rnd(2, 10); return { q: `Volumul cubului cu latura ${l} cm (cm³)`, a: l ** 3 }; }
-    ])()
-  };
+  // generatoarele de exerciții sunt în js/exercitii.js (PRACTICE)
 
   // ---------- meniul de materii ----------
   function renderSubjectNav(activeId, gradeId) {
@@ -494,37 +446,94 @@
       </div>`;
   }
 
+  // ---------- operații scrise în coloană ----------
+  // answer: "boxes" = căsuțe pentru fiecare cifră, "?" = semn de întrebare (la quiz)
+  function columnHtml(col, answer) {
+    const top = String(col.top), bottom = String(col.bottom);
+    const w = Math.max(top.length, bottom.length);
+    const cells = (str) => [...str.padStart(w, " ")].map(d => `<span class="cd">${d === " " ? "" : d}</span>`).join("");
+    const last = answer === "boxes"
+      ? [...Array(w)].map((_, i) => `<input class="cd-in" data-i="${i}" inputmode="numeric" aria-label="Cifra ${w - i} de la dreapta">`).join("")
+      : `${"<span class=\"cd\"></span>".repeat(w - 1)}<span class="cd q">?</span>`;
+    return `<div class="column-op" style="--w:${w}">
+      <span class="cop"></span>${cells(top)}
+      <span class="cop">${col.op}</span>${cells(bottom)}
+      <span class="cline"></span>
+      <span class="cop"></span>${last}
+    </div>`;
+  }
+
   // ---------- exerciții cu răspuns scris (matematică) ----------
   function renderPractice(subject, grade, panel) {
     const gen = PRACTICE[grade.id];
-    let solved = 0, tries = 0, current = gen();
+    let solved = 0, tries = 0, streak = 0, current = gen();
     const show = () => {
+      const col = current.col;
       panel.innerHTML = `
         <div class="quiz practice">
-          <div class="qnum">Exerciții rezolvate corect: <b>${solved}</b> din ${tries}</div>
+          <div class="qnum">Corecte: <b>${solved}</b> din ${tries}${streak >= 3 ? ` · 🔥 ${streak} la rând` : ""}</div>
+          <div class="kind">${esc(current.kind || "Exercițiu")}</div>
           <form class="practice-form" autocomplete="off">
-            <div class="question"><span>${esc(current.q)}</span>${/[=?]/.test(current.q) ? "" : "<span>=</span>"}</div>
-            <div class="practice-row">
-              <input class="answer" type="text" inputmode="decimal" aria-label="Răspunsul tău" placeholder="?" autofocus>
-              <button class="btn" type="submit">Verifică</button>
-            </div>
+            ${col ? `
+              ${/[a-zăâîșț]{3,}/i.test(current.q) && !/^\d/.test(current.q) ? `<p class="word-problem">${esc(current.q)}</p>` : ""}
+              ${columnHtml(col, "boxes")}
+              <p class="hint">Începe cu unitățile, din dreapta. Dacă cifra de sus e mai mică, „împrumută” 1 de la cifra din stânga.</p>
+              <div class="practice-row"><button class="btn" type="submit">Verifică</button></div>` : `
+              <div class="question"><span>${esc(current.q)}</span>${/[=?]/.test(current.q) ? "" : "<span>=</span>"}</div>
+              <div class="practice-row">
+                <input class="answer" type="text" inputmode="decimal" aria-label="Răspunsul tău" placeholder="?">
+                <button class="btn" type="submit">Verifică</button>
+              </div>`}
           </form>
           <div class="feedback"></div>
-          <p class="hint">Exercițiile se generează la nesfârșit. Pentru numere negative scrie „-”, de ex. -5.</p>
+          <p class="hint">Exercițiile se generează la nesfârșit. Numere negative: scrie „-5”. Zecimale: „2,5”.</p>
         </div>`;
-      const form = panel.querySelector("form"), input = panel.querySelector(".answer"), fb = panel.querySelector(".feedback");
-      input.focus();
+      const form = panel.querySelector("form"), fb = panel.querySelector(".feedback");
+      const boxes = [...panel.querySelectorAll(".cd-in")];
+      const input = panel.querySelector(".answer");
+      if (boxes.length) {
+        boxes[boxes.length - 1].focus();
+        boxes.forEach((bx, i) => {
+          // scriem de la dreapta spre stânga: după fiecare cifră, cursorul trece în căsuța din stânga
+          const put = (digits) => {
+            let j = i;
+            for (const d of digits) { if (j < 0) break; boxes[j].value = d; j--; }
+            boxes[Math.max(j, 0)].focus();
+          };
+          bx.oninput = () => { // tastaturi de telefon / lipire
+            const d = bx.value.replace(/\D/g, "");
+            bx.value = "";
+            if (d) put(d);
+          };
+          bx.onkeydown = (e) => {
+            if (/^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); put(e.key); return; }
+            if (e.key === "Backspace" && !bx.value && i < boxes.length - 1) { e.preventDefault(); boxes[i + 1].value = ""; boxes[i + 1].focus(); }
+            if (e.key === "ArrowLeft" && i > 0) boxes[i - 1].focus();
+            if (e.key === "ArrowRight" && i < boxes.length - 1) boxes[i + 1].focus();
+          };
+          bx.onfocus = () => bx.select();
+        });
+      } else input.focus();
+
       form.onsubmit = (e) => {
         e.preventDefault();
-        const raw = input.value.trim().replace(",", ".").replace("−", "-").replace(/\s/g, "");
-        if (raw === "" || isNaN(+raw)) { fb.textContent = "Scrie un număr 🙂"; return; }
+        let raw;
+        if (boxes.length) {
+          const vals = boxes.map(b => b.value), first = vals.findIndex(v => v !== "");
+          if (first < 0) { fb.textContent = "Scrie cifrele rezultatului în căsuțe 🙂"; return; }
+          if (vals.slice(first).some(v => v === "")) { fb.textContent = "Completează cifrele până la unități, fără căsuțe goale între ele 🙂"; return; }
+          raw = vals.slice(first).join("");
+        } else {
+          raw = input.value.trim().replace(",", ".").replace("−", "-").replace(/\s/g, "");
+          if (raw === "" || isNaN(+raw)) { fb.textContent = "Scrie un număr 🙂"; return; }
+        }
         tries++;
-        const ok = +raw === current.a;
-        if (ok) solved++;
-        input.disabled = true; form.querySelector("button").disabled = true;
-        input.classList.add(ok ? "correct" : "wrong");
+        const ok = Math.abs(+raw - current.a) < 1e-9;
+        if (ok) { solved++; streak++; } else streak = 0;
+        (boxes.length ? boxes : [input]).forEach(x => { x.disabled = true; x.classList.add(ok ? "correct" : "wrong"); });
+        form.querySelector("button").disabled = true;
         fb.innerHTML = ok ? pick(["Bravo! 🎉", "Super! 🌟", "Corect! 👏", "Excelent! 🚀"]) : `Aproape! Răspunsul corect este <b>${fmtAns(current.a)}</b>.`;
-        setTimeout(() => { current = gen(); show(); }, ok ? 900 : 2200);
+        setTimeout(() => { current = gen(); show(); }, ok ? 900 : 2400);
       };
     };
     show();
@@ -558,7 +567,7 @@
     if (subject.id === "matematica" && gen) {
       while (qs.length < TOTAL) {
         const p = gen(), opts = numericChoices(p.a);
-        qs.push({ q: `${p.q}${/[=?]/.test(p.q) ? "" : " = ?"}`, options: opts.map(fmtAns), answer: opts.indexOf(p.a) });
+        qs.push({ q: p.col ? (/^\d/.test(p.q) ? "Cât face?" : p.q) : `${p.q}${/[=?]/.test(p.q) ? "" : " = ?"}`, col: p.col, options: opts.map(fmtAns), answer: opts.indexOf(p.a) });
       }
     }
     return shuffle(qs);
@@ -576,6 +585,7 @@
           <div class="progress"><div style="width:${(i / qs.length) * 100}%"></div></div>
           <div class="qnum">Întrebarea ${i + 1} din ${qs.length} · Scor: ${score}</div>
           <div class="question">${q.emo ? `<span class="big-emo">${q.emo}</span>` : ""}<span>${esc(q.q)}</span>${q.say ? speakBtn(q.say) : ""}</div>
+          ${q.col ? columnHtml(q.col, "?") : ""}
           <div class="options">${q.options.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div>
           <div class="feedback"></div>
         </div>`;
