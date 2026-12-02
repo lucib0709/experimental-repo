@@ -391,6 +391,64 @@ const GRAMMAR_QUIZ = {
   ]
 };
 
+// Lecții din manual: pagina din carte + audio + zone pe imagine pentru jocul „Find it!”.
+// Zonele sunt dreptunghiuri în procente din imagine: [x1, y1, x2, y2].
+const BOOK_LESSONS = {
+  clasa2: [
+    {
+      id: "u4-l1",
+      unit: 4, lesson: 1,
+      title: "Dressing up",
+      ro: "Ne costumăm",
+      pages: "pag. 34–35",
+      image: "assets/lectii/engleza-u4-l1/pagina.jpg",
+      phrase: ["Where's my T-shirt?", "Unde e tricoul meu?"],
+      audio: [
+        { src: "assets/lectii/engleza-u4-l1/audio-25.mp3", title: "Listen, point, and repeat.", ro: "Ascultă, arată cu degetul și repetă." },
+        { src: "assets/lectii/engleza-u4-l1/audio-24.mp3", title: "Listen, then say the chant.", ro: "Ascultă, apoi spune cântecelul." },
+        { src: "assets/lectii/engleza-u4-l1/audio-26.mp3", title: "Audio suplimentar", ro: "Încă o pistă pentru lecția aceasta." }
+      ],
+      words: [
+        { en: "T-shirt", ro: "tricou", emo: "👕", zones: [[9.3, 42.4, 21.9, 66.9], [27, 47.5, 36.5, 51.8]] },
+        { en: "skirt", ro: "fustă", emo: "👗", zones: [[32.1, 52, 45.4, 71.2]] },
+        { en: "shoe", ro: "pantof", emo: "👠", zones: [[45.4, 55, 50.4, 69.5], [9.3, 78.5, 15, 85.5]] },
+        { en: "hat", ro: "pălărie", emo: "👒", zones: [[57, 42.4, 71.3, 65.5]] },
+        { en: "jumper", ro: "pulover", emo: "🧶", zones: [[62, 74.1, 86.3, 91.4]] },
+        { en: "sock", ro: "șosetă", emo: "🧦", zones: [[86.5, 78.4, 94.1, 91.4], [80.6, 39.6, 83.8, 48.5]] }
+      ],
+      extra: [["dressing up", "a se costuma / a se îmbrăca în haine de joacă", "🎭"], ["having fun", "a se distra", "🎉"]]
+    }
+    ,{
+      id: "u4-l2",
+      unit: 4, lesson: 2,
+      title: "The red socks",
+      ro: "Șosetele roșii (poveste)",
+      pages: "pag. 36",
+      image: "assets/lectii/engleza-u4-l2/pagina.jpg",
+      phrase: ["Be careful!", "Ai grijă!"],
+      phrases: [["Be careful!", "Ai grijă!"], ["Here you are.", "Poftim. / Ia de aici."], ["One red sock.", "O șosetă roșie."], ["Two red socks.", "Două șosete roșii."]],
+      // descrieri simple ale imaginilor (scrise pentru aplicație, nu textul din manual)
+      story: [
+        { img: "assets/lectii/engleza-u4-l2/cadre/1.jpg", en: "The cat is sleeping. The mice are scared.", ro: "Pisica doarme. Șoriceii sunt speriați." },
+        { img: "assets/lectii/engleza-u4-l2/cadre/2.jpg", en: "A mouse climbs up the drawers.", ro: "Un șoricel se cațără pe sertare." },
+        { img: "assets/lectii/engleza-u4-l2/cadre/3.jpg", en: "The mice find red socks.", ro: "Șoriceii găsesc șosete roșii." },
+        { img: "assets/lectii/engleza-u4-l2/cadre/4.jpg", en: "One red sock is walking! The cat opens one eye.", ro: "O șosetă roșie merge! Pisica deschide un ochi." },
+        { img: "assets/lectii/engleza-u4-l2/cadre/5.jpg", en: "Two red socks! The cat is surprised.", ro: "Două șosete roșii! Pisica e mirată." },
+        { img: "assets/lectii/engleza-u4-l2/cadre/6.jpg", en: "The mice are safe in their house.", ro: "Șoriceii sunt în siguranță în căsuța lor." }
+      ],
+      actOut: "Jucați povestea! Unul e pisica, doi sunt șoriceii. Spuneți „Be careful!” când pisica se uită și „Here you are.” când dați șoseta.",
+      audio: [
+        { src: "assets/lectii/engleza-u4-l2/audio-27.mp3", title: "Pista 1", ro: "Ascultă și urmărește povestea." },
+        { src: "assets/lectii/engleza-u4-l2/audio-28.mp3", title: "Pista 2", ro: "" },
+        { src: "assets/lectii/engleza-u4-l2/audio-29.mp3", title: "Pista 3", ro: "" },
+        { src: "assets/lectii/engleza-u4-l2/audio-30.mp3", title: "Pista 4", ro: "" }
+      ],
+      words: [],
+      extra: [["sock", "șosetă", "🧦"], ["red", "roșu", "🔴"], ["cat", "pisică", "🐱"], ["mouse / mice", "șoarece / șoareci", "🐭"]]
+    }
+  ]
+};
+
 SUBJECTS.push({
   id: "engleza",
   name: "Engleză",
@@ -398,7 +456,7 @@ SUBJECTS.push({
   speakLang: "en-GB",
   tagline: "Cuvinte noi, expresii, gramatică pe înțeles și quiz-uri distractive.",
   hero: "Hello! Hai să învățăm engleză!",
-  tabs: [["cards", "📚 Vocabular"], ["phrases", "💬 Expresii"], ["lessons", "🧠 Gramatică"], ["quiz", "🎯 Quiz"], ["resources", "🔗 Resurse"]],
+  tabs: [["book", "📘 Lecții"], ["cards", "📚 Vocabular"], ["phrases", "💬 Expresii"], ["lessons", "🧠 Gramatică"], ["quiz", "🎯 Quiz"], ["resources", "🔗 Resurse"]],
   cardHint: "Apasă pe un cartonaș ca să vezi traducerea. Apasă 🔊 ca să auzi cuvântul.",
   cardQuiz: "both",
   grades: GRADES.map(g => ({
@@ -409,6 +467,7 @@ SUBJECTS.push({
     phrases: g.phrases,
     lessons: g.grammar,
     quiz: GRAMMAR_QUIZ[g.id] || [],
-    resources: g.resources
+    resources: g.resources,
+    book: BOOK_LESSONS[g.id] || []
   }))
 });

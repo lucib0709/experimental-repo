@@ -129,8 +129,10 @@
   }
 
   // ---------- pagina clasei ----------
-  function renderGrade(subject, grade, tab) {
+  function renderGrade(subject, grade, tab, sub) {
     const meta = GRADE_META.find(m => m.id === grade.id);
+    const tabs = subject.tabs.filter(([id]) => id !== "book" || (grade.book && grade.book.length));
+    if (!tabs.some(([id]) => id === tab)) tab = tabs[0][0];
     document.documentElement.style.setProperty("--grade", meta.color);
     app.innerHTML = `
       <a class="back-link" href="#/${subject.id}">← ${esc(subject.name)}: toate clasele</a>
@@ -143,15 +145,214 @@
         </div>
       </div>
       <nav class="tabs" role="tablist">
-        ${subject.tabs.map(([id, label]) => `<a class="tab" role="tab" href="#/${subject.id}/${grade.id}/${id}" aria-selected="${id === tab}">${label}</a>`).join("")}
+        ${tabs.map(([id, label]) => `<a class="tab" role="tab" href="#/${subject.id}/${grade.id}/${id}" aria-selected="${id === tab}">${label}</a>`).join("")}
       </nav>
       <section id="panel"></section>`;
     const panel = document.getElementById("panel");
-    const views = { cards: renderCards, phrases: renderPhrases, lessons: renderLessons, practice: renderPractice, quiz: renderQuiz, resources: renderResources };
-    views[tab](subject, grade, panel, meta);
+    const views = { book: renderBook, cards: renderCards, phrases: renderPhrases, lessons: renderLessons, practice: renderPractice, quiz: renderQuiz, resources: renderResources };
+    views[tab](subject, grade, panel, meta, sub);
   }
 
-  function renderCards(subject, grade, panel, meta, topicIdx = 0) {
+  // ---------- lecții din manual ----------
+  function renderBook(subject, grade, panel, meta, lessonId) {
+    const lesson = grade.book.find(l => l.id === lessonId);
+    if (!lesson) {
+      panel.innerHTML = `
+        <h2 class="section-title">📘 Lecții din manual</h2>
+        <div class="book-list">
+          ${grade.book.map(l => `
+            <a class="book-item" href="#/${subject.id}/${grade.id}/book/${l.id}">
+              <img src="${l.image}" alt="" loading="lazy">
+              <div><span class="lvl">Unit ${l.unit} · Lesson ${l.lesson} · ${esc(l.pages)}</span>
+              <strong>${esc(l.title)}</strong><span class="ro">${esc(l.ro)}</span></div>
+            </a>`).join("")}
+        </div>`;
+      return;
+    }
+    const idx = grade.book.indexOf(lesson);
+    const prev = grade.book[idx - 1], next = grade.book[idx + 1];
+    const words = lesson.words || [];
+    const hasScene = words.some(w => w.zones && w.zones.length);
+    const story = lesson.story || [];
+    const say = (t) => speak(t, subject.speakLang);
+
+    const zonesHtml = words.flatMap((w, wi) => (w.zones || []).map(([x1, y1, x2, y2]) =>
+      `<button class="zone" data-w="${wi}" style="left:${x1}%;top:${y1}%;width:${x2 - x1}%;height:${y2 - y1}%" aria-label="${esc(w.en)}"></button>`)).join("");
+
+    const sceneHtml = hasScene ? `
+      <div class="mode-bar">
+        <button class="pill" data-mode="explore" aria-pressed="true">👆 Explorează</button>
+        <button class="pill" data-mode="find" aria-pressed="false">🔎 Joc: Find it!</button>
+        <span class="mode-msg" id="modeMsg">Apasă pe un cuvânt sau pe un obiect din imagine.</span>
+      </div>
+      <div class="scene" id="scene">
+        <img src="${lesson.image}" alt="${esc(lesson.title)} – pagina din manual">
+        ${zonesHtml}
+      </div>` : "";
+
+    const storyHtml = story.length ? `
+      <div class="mode-bar">
+        <button class="pill" data-smode="read" aria-pressed="true">📖 Povestea</button>
+        <button class="pill" data-smode="order" aria-pressed="false">🔢 Joc: Pune în ordine</button>
+        <button class="pill" data-smode="page" aria-pressed="false">🖼️ Toată pagina</button>
+      </div>
+      <div id="storyBox"></div>` : "";
+
+    panel.innerHTML = `
+      <a class="back-link" href="#/${subject.id}/${grade.id}/book">← Toate lecțiile</a>
+      <div class="lesson-head">
+        <span class="lvl">Unit ${lesson.unit} · Lesson ${lesson.lesson} · ${esc(lesson.pages)}</span>
+        <h2>${esc(lesson.title)} <span class="ro">– ${esc(lesson.ro)}</span></h2>
+        <p class="key-phrase">${speakBtn(lesson.phrase[0])}<b>${esc(lesson.phrase[0])}</b> <span class="ro">${esc(lesson.phrase[1])}</span></p>
+      </div>
+      ${sceneHtml}
+      ${storyHtml}
+
+      <div class="word-chips">
+        ${words.map((w, wi) => `<button class="chip" data-w="${wi}"><span>${w.emo}</span><b>${esc(w.en)}</b><small>${esc(w.ro)}</small></button>`).join("")}
+        ${(lesson.extra || []).map(([en, ro, emo]) => `<span class="chip static"><span>${emo}</span><b>${esc(en)}</b><small>${esc(ro)}</small>${speakBtn(en)}</span>`).join("")}
+      </div>
+
+      ${lesson.phrases ? `
+        <h3 class="section-title">💬 Expresii din lecție</h3>
+        <div class="list">${lesson.phrases.map(([en, ro]) => `<div class="row">${speakBtn(en)}<div><div class="en">${esc(en)}</div><div class="ro">${esc(ro)}</div></div></div>`).join("")}</div>` : ""}
+
+      ${lesson.actOut ? `<div class="act-out">🎭 <div><b>Act out the story</b><br>${esc(lesson.actOut)}</div></div>` : ""}
+
+      <h3 class="section-title">🎧 Ascultă</h3>
+      <div class="audio-list">
+        ${lesson.audio.map(a => `
+          <div class="audio-item">
+            <div><b>${esc(a.title)}</b>${a.ro ? `<span class="ro">${esc(a.ro)}</span>` : ""}</div>
+            <audio controls preload="metadata" src="${a.src}"></audio>
+          </div>`).join("")}
+      </div>
+
+      <nav class="lesson-nav">
+        ${prev ? `<a class="btn" href="#/${subject.id}/${grade.id}/book/${prev.id}">← ${esc(prev.title)}</a>` : "<span></span>"}
+        ${next ? `<a class="btn" href="#/${subject.id}/${grade.id}/book/${next.id}">${esc(next.title)} →</a>` : ""}
+      </nav>`;
+
+    if (hasScene) setupScene();
+    if (story.length) setupStory();
+
+    // --- imagine cu zone: Explorează / Find it! ---
+    function setupScene() {
+      const scene = panel.querySelector("#scene"), msg = panel.querySelector("#modeMsg");
+      let mode = "explore", target = -1, found = 0, tries = 0, order = [];
+      const flash = (wi, cls) => scene.querySelectorAll(`.zone[data-w="${wi}"]`).forEach(z => { z.classList.remove(cls); void z.offsetWidth; z.classList.add(cls); });
+      const clearZones = () => scene.querySelectorAll(".zone").forEach(z => z.classList.remove("show", "ok", "bad"));
+      const ask = () => {
+        if (!order.length) {
+          msg.innerHTML = `🏆 Gata! Ai găsit ${found} din ${tries} încercări. <button class="btn small" id="again">Încă o dată</button>`;
+          panel.querySelector("#again").onclick = startFind; target = -1; return;
+        }
+        target = order.shift();
+        const w = words[target];
+        msg.innerHTML = `Where's the <b>${esc(w.en)}</b>? ${speakBtn("Where's the " + w.en + "?")}`;
+        say(`Where's the ${w.en}?`);
+      };
+      const startFind = () => { clearZones(); found = 0; tries = 0; order = shuffle(words.map((_, i) => i).filter(i => words[i].zones && words[i].zones.length)); ask(); };
+      panel.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
+        mode = b.dataset.mode;
+        panel.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-pressed", x === b));
+        scene.classList.toggle("finding", mode === "find");
+        if (mode === "find") startFind();
+        else { clearZones(); target = -1; msg.textContent = "Apasă pe un cuvânt sau pe un obiect din imagine."; }
+      });
+      const choose = (wi) => {
+        const w = words[wi];
+        if (mode === "explore" || target < 0) {
+          clearZones(); flash(wi, "show");
+          msg.innerHTML = `${w.emo} <b>${esc(w.en)}</b> = ${esc(w.ro)}`;
+          say(w.en); return;
+        }
+        tries++;
+        if (wi === target) {
+          found++; flash(wi, "ok"); msg.innerHTML = `✅ Yes! It's the <b>${esc(w.en)}</b>!`;
+          say(`Yes! The ${w.en}!`); target = -1;
+          setTimeout(ask, 1400);
+        } else {
+          flash(wi, "bad"); msg.innerHTML = `❌ That's the <b>${esc(w.en)}</b>. Where's the <b>${esc(words[target].en)}</b>?`;
+        }
+      };
+      scene.addEventListener("click", (e) => {
+        const z = e.target.closest(".zone");
+        if (z) choose(+z.dataset.w);
+        else if (mode === "find" && target >= 0) { tries++; msg.innerHTML = `Nu e acolo 🙂 Where's the <b>${esc(words[target].en)}</b>?`; }
+      });
+      panel.querySelectorAll(".chip[data-w]").forEach(c => c.onclick = () => {
+        if (mode === "find") { say(words[+c.dataset.w].en); return; }
+        choose(+c.dataset.w);
+      });
+    }
+
+    // --- poveste pe cadre: citire / ordonare / pagina întreagă ---
+    function setupStory() {
+      const box = panel.querySelector("#storyBox");
+      let cur = 0;
+
+      const showRead = () => {
+        const f = story[cur];
+        box.innerHTML = `
+          <div class="story">
+            <div class="story-frame">
+              <img src="${f.img}" alt="Cadrul ${cur + 1}">
+              <span class="story-num">${cur + 1} / ${story.length}</span>
+            </div>
+            <div class="story-caption">
+              <p class="en">${speakBtn(f.en)} ${esc(f.en)}</p>
+              <p class="ro">${esc(f.ro)}</p>
+            </div>
+            <div class="story-nav">
+              <button class="btn" data-go="-1" ${cur === 0 ? "disabled" : ""}>← Înapoi</button>
+              <div class="dots">${story.map((_, i) => `<button class="dot" data-i="${i}" aria-current="${i === cur}" aria-label="Cadrul ${i + 1}"></button>`).join("")}</div>
+              <button class="btn" data-go="1" ${cur === story.length - 1 ? "disabled" : ""}>Înainte →</button>
+            </div>
+          </div>`;
+        box.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { cur += +b.dataset.go; showRead(); });
+        box.querySelectorAll(".dot").forEach(b => b.onclick = () => { cur = +b.dataset.i; showRead(); });
+      };
+
+      const showOrder = () => {
+        const mixed = shuffle(story.map((_, i) => i));
+        let next = 0, mistakes = 0;
+        box.innerHTML = `
+          <p class="mode-msg" id="orderMsg">Apasă pe cadre în ordinea poveștii: ce s-a întâmplat <b>primul</b>?</p>
+          <div class="order-grid">
+            ${mixed.map(i => `<button class="order-card" data-i="${i}"><img src="${story[i].img}" alt="Cadru"><span class="badge-num"></span></button>`).join("")}
+          </div>`;
+        const msg = box.querySelector("#orderMsg");
+        box.querySelectorAll(".order-card").forEach(c => c.onclick = () => {
+          if (c.classList.contains("done")) return;
+          const i = +c.dataset.i;
+          if (i === next) {
+            c.classList.add("done"); c.querySelector(".badge-num").textContent = i + 1;
+            say(story[i].en);
+            next++;
+            msg.innerHTML = next === story.length
+              ? `🏆 Bravo! Ai pus povestea în ordine${mistakes === 1 ? " (cu o greșeală)" : mistakes ? ` (cu ${mistakes} greșeli)` : " din prima"}! <button class="btn small" id="again">Încă o dată</button>`
+              : `✅ Corect! Ce urmează? (cadrul ${next + 1})`;
+            const again = box.querySelector("#again"); if (again) again.onclick = showOrder;
+          } else {
+            mistakes++; c.classList.remove("bad"); void c.offsetWidth; c.classList.add("bad");
+            msg.innerHTML = `Mai încearcă 🙂 Căutăm cadrul <b>${next + 1}</b>.`;
+          }
+        });
+      };
+
+      const showPage = () => { box.innerHTML = `<div class="scene"><img src="${lesson.image}" alt="${esc(lesson.title)} – pagina din manual"></div>`; };
+
+      panel.querySelectorAll("[data-smode]").forEach(b => b.onclick = () => {
+        panel.querySelectorAll("[data-smode]").forEach(x => x.setAttribute("aria-pressed", x === b));
+        ({ read: showRead, order: showOrder, page: showPage })[b.dataset.smode]();
+      });
+      showRead();
+    }
+  }
+
+  function renderCards(subject, grade, panel, meta, topicIdx) {
+    topicIdx = typeof topicIdx === "number" ? topicIdx : 0;
     const topic = grade.topics[topicIdx];
     panel.innerHTML = `
       <div class="topic-pills">
@@ -325,7 +526,7 @@
   // ---------- rutare: #/<materie>/<clasă>/<tab> ----------
   function route() {
     if ("speechSynthesis" in window) speechSynthesis.cancel();
-    let [, sId, gId, tab] = location.hash.split("/");
+    let [, sId, gId, tab, sub] = location.hash.split("/");
     if (sId === "clasa") sId = "engleza"; // linkuri vechi: #/clasa/<id>/<tab>
     const legacyTabs = { vocabular: "cards", expresii: "phrases", gramatica: "lessons", resurse: "resources" };
     tab = legacyTabs[tab] || tab;
@@ -336,7 +537,7 @@
     const grade = subject.grades.find(g => g.id === gId);
 
     renderSubjectNav(subject.id, grade && grade.id);
-    if (grade) renderGrade(subject, grade, subject.tabs.some(([id]) => id === tab) ? tab : subject.tabs[0][0]);
+    if (grade) renderGrade(subject, grade, tab, sub);
     else { document.documentElement.style.removeProperty("--grade"); renderHome(subject); }
     document.title = `${subject.name}${grade ? " · " + GRADE_META.find(m => m.id === grade.id).name : ""} – EduFun`;
     window.scrollTo({ top: 0 });

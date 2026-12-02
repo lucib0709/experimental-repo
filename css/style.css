@@ -220,3 +220,86 @@ main { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 8px cla
 .answer.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 15%, var(--bg)); animation: shake .3s; }
 .practice .feedback { text-align: center; }
 .practice .hint { text-align: center; margin-top: 10px; }
+
+/* ---------- Lecții din manual ---------- */
+.book-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.book-item {
+  display: flex; flex-direction: column; text-decoration: none; background: var(--card);
+  border: 2px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .15s;
+}
+.book-item:hover { transform: translateY(-3px); }
+.book-item img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.book-item > div { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 2px; }
+.book-item strong { font-family: "Baloo 2"; font-size: 1.4rem; }
+.book-item .lvl, .lesson-head .lvl { color: var(--muted); font-weight: 800; font-size: .85rem; }
+.book-item .ro, .lesson-head .ro, .audio-item .ro { color: var(--muted); font-weight: 600; }
+.lesson-head h2 { margin: 4px 0; font-size: clamp(1.6rem, 5vw, 2.2rem); }
+.lesson-head h2 .ro { font-size: .6em; }
+.key-phrase { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 14px; font-size: 1.15rem; }
+
+.mode-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.mode-msg { flex: 1 1 260px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 34px; }
+.btn.small { padding: 6px 14px; font-size: .9rem; }
+
+.scene { position: relative; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); border: 3px solid var(--line); background: #fff; }
+.scene img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+.scene.finding { cursor: crosshair; }
+.zone {
+  position: absolute; border: 3px solid transparent; border-radius: 14px; background: transparent; padding: 0;
+  transition: background .2s, border-color .2s;
+}
+.scene:not(.finding) .zone:hover { border-color: rgba(108,92,231,.55); background: rgba(108,92,231,.12); }
+.zone.show { border-color: #6c5ce7; background: rgba(108,92,231,.22); animation: pop .5s; }
+.zone.ok { border-color: var(--good); background: rgba(46,204,113,.3); animation: pop .5s; }
+.zone.bad { border-color: var(--bad); background: rgba(255,107,107,.25); animation: shake .3s; }
+@keyframes pop { 40% { transform: scale(1.08); } }
+
+.word-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; background: var(--card); color: var(--ink);
+  border: 2px solid var(--line); border-radius: 16px; padding: 8px 14px; box-shadow: 0 3px 0 rgba(0,0,0,.06);
+}
+.chip span:first-child { font-size: 1.5rem; }
+.chip b { font-size: 1.05rem; }
+.chip small { color: var(--muted); font-weight: 700; }
+button.chip:hover { border-color: var(--grade); }
+.chip.static { border-style: dashed; }
+
+.audio-list { display: grid; gap: 10px; }
+.audio-item {
+  display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between;
+  background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px;
+}
+.audio-item > div { display: flex; flex-direction: column; }
+.audio-item audio { width: min(100%, 340px); }
+.lesson-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+.lesson-nav .btn { text-decoration: none; }
+
+/* ---------- Poveste pe cadre ---------- */
+.story { background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); max-width: 640px; margin: 0 auto; }
+.story-frame { position: relative; border-radius: 14px; overflow: hidden; border: 3px solid var(--line); background: #fff; }
+.story-frame img { display: block; width: 100%; height: auto; }
+.story-num { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.65); color: #fff; font-weight: 800; border-radius: 999px; padding: 2px 10px; font-size: .9rem; }
+.story-caption { margin: 12px 0 6px; }
+.story-caption p { margin: 4px 0; }
+.story-caption .en { font-family: "Baloo 2"; font-size: 1.35rem; font-weight: 700; display: flex; gap: 10px; align-items: center; }
+.story-caption .ro { color: var(--muted); font-weight: 600; }
+.story-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.story-nav .btn:disabled { opacity: .35; cursor: default; }
+.dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.dot { width: 14px; height: 14px; border-radius: 50%; border: none; background: var(--line); padding: 0; }
+.dot[aria-current="true"] { background: var(--grade); transform: scale(1.25); }
+
+.order-grid { display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); }
+.order-card { position: relative; padding: 0; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; transition: transform .15s; }
+.order-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.order-card:hover:not(.done) { transform: scale(1.03); border-color: var(--grade); }
+.order-card.done { border-color: var(--good); opacity: .75; }
+.order-card.bad { border-color: var(--bad); animation: shake .3s; }
+.badge-num:not(:empty) {
+  position: absolute; top: 6px; left: 6px; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--good); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 1.1rem;
+}
+.act-out { display: flex; gap: 12px; align-items: flex-start; font-size: 1.6rem; background: color-mix(in srgb, var(--grade) 25%, var(--card)); border-radius: 16px; padding: 14px 16px; margin-top: 18px; }
+.act-out div { font-size: 1rem; }
+@media (max-width: 520px) { .order-grid { grid-template-columns: repeat(2, 1fr); } }
