@@ -328,7 +328,174 @@ def panels():
     (ROOT / "assets/lectii/engleza-u4-l2/pagina.svg").write_text(svg(W, H, page, bg="#fffdf7"), encoding="utf-8")
 
 
+# ---------------------------------------------------------------- jucării
+def ball(cx, cy, r):
+    return (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#ffffff" stroke="{INK}" stroke-width="3"/>'
+            f'<path d="M{cx},{cy - r} Q{cx - r*.9},{cy} {cx},{cy + r} Q{cx - r*.35},{cy} {cx},{cy - r} Z" fill="{RED}"/>'
+            f'<path d="M{cx},{cy - r} Q{cx + r*.9},{cy} {cx},{cy + r} Q{cx + r*.35},{cy} {cx},{cy - r} Z" fill="#1e88e5"/>'
+            f'<path d="M{cx - r},{cy} Q{cx},{cy - r*.35} {cx + r},{cy}" fill="none" stroke="#fdd835" stroke-width="{r*.18}"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{INK}" stroke-width="3"/>')
+
+
+def teddy(cx, cy, s=1.0):
+    B, L = "#a1673a", "#d7a46f"
+    return f'''
+  <ellipse cx="{cx - 30*s}" cy="{cy + 52*s}" rx="{17*s}" ry="{13*s}" fill="{B}" stroke="{INK}" stroke-width="3"/>
+  <ellipse cx="{cx + 30*s}" cy="{cy + 52*s}" rx="{17*s}" ry="{13*s}" fill="{B}" stroke="{INK}" stroke-width="3"/>
+  <ellipse cx="{cx}" cy="{cy + 25*s}" rx="{36*s}" ry="{38*s}" fill="{B}" stroke="{INK}" stroke-width="3"/>
+  <ellipse cx="{cx}" cy="{cy + 30*s}" rx="{20*s}" ry="{22*s}" fill="{L}"/>
+  <ellipse cx="{cx - 38*s}" cy="{cy + 18*s}" rx="{12*s}" ry="{20*s}" fill="{B}" stroke="{INK}" stroke-width="3"/>
+  <ellipse cx="{cx + 38*s}" cy="{cy + 18*s}" rx="{12*s}" ry="{20*s}" fill="{B}" stroke="{INK}" stroke-width="3"/>
+  <circle cx="{cx - 24*s}" cy="{cy - 50*s}" r="{12*s}" fill="{B}" stroke="{INK}" stroke-width="3"/>
+  <circle cx="{cx + 24*s}" cy="{cy - 50*s}" r="{12*s}" fill="{B}" stroke="{INK}" stroke-width="3"/>
+  <circle cx="{cx}" cy="{cy - 28*s}" r="{30*s}" fill="{B}" stroke="{INK}" stroke-width="3"/>
+  <ellipse cx="{cx}" cy="{cy - 18*s}" rx="{14*s}" ry="{10*s}" fill="{L}"/>
+  <circle cx="{cx}" cy="{cy - 22*s}" r="{4*s}" fill="{INK}"/>
+  <circle cx="{cx - 11*s}" cy="{cy - 34*s}" r="{3.5*s}" fill="{INK}"/>
+  <circle cx="{cx + 11*s}" cy="{cy - 34*s}" r="{3.5*s}" fill="{INK}"/>
+  <path d="M{cx - 14*s},{cy - 4*s} L{cx + 14*s},{cy - 4*s} L{cx},{cy + 8*s} Z" fill="{RED}" stroke="{INK}" stroke-width="2"/>'''
+
+
+def doll(cx, cy, s=1.0):
+    return f'''
+  <path d="M{cx - 9*s},{cy + 40*s} L{cx - 11*s},{cy + 78*s} M{cx + 9*s},{cy + 40*s} L{cx + 11*s},{cy + 78*s}" stroke="{SKIN}" stroke-width="{9*s}"/>
+  <ellipse cx="{cx - 13*s}" cy="{cy + 80*s}" rx="{9*s}" ry="{5*s}" fill="#7b1fa2"/>
+  <ellipse cx="{cx + 13*s}" cy="{cy + 80*s}" rx="{9*s}" ry="{5*s}" fill="#7b1fa2"/>
+  <path d="M{cx - 16*s},{cy - 6*s} L{cx + 16*s},{cy - 6*s} L{cx + 34*s},{cy + 46*s} L{cx - 34*s},{cy + 46*s} Z" fill="#f48fb1" stroke="{INK}" stroke-width="3"/>
+  <path d="M{cx - 18*s},{cy + 2*s} L{cx - 32*s},{cy + 28*s} M{cx + 18*s},{cy + 2*s} L{cx + 32*s},{cy + 28*s}" stroke="{SKIN}" stroke-width="{8*s}"/>
+  <path d="M{cx - 26*s},{cy - 30*s} Q{cx - 44*s},{cy + 0*s} {cx - 34*s},{cy + 18*s} M{cx + 26*s},{cy - 30*s} Q{cx + 44*s},{cy + 0*s} {cx + 34*s},{cy + 18*s}" fill="none" stroke="#fbc02d" stroke-width="{10*s}"/>
+  {kid_face(cx, cy - 30*s, 24*s, "#fbc02d")}'''
+
+
+def toy_car(x, y, s=1.0, color="#1e88e5"):
+    return f'''
+  <path d="M{x},{y} L{x},{y - 28*s} Q{x},{y - 34*s} {x + 8*s},{y - 34*s} L{x + 30*s},{y - 34*s} L{x + 46*s},{y - 58*s} L{x + 100*s},{y - 58*s}
+           L{x + 118*s},{y - 34*s} L{x + 138*s},{y - 32*s} Q{x + 146*s},{y - 30*s} {x + 146*s},{y - 20*s} L{x + 146*s},{y} Z" fill="{color}" stroke="{INK}" stroke-width="3"/>
+  <path d="M{x + 50*s},{y - 52*s} L{x + 70*s},{y - 52*s} L{x + 70*s},{y - 36*s} L{x + 38*s},{y - 36*s} Z M{x + 78*s},{y - 52*s} L{x + 97*s},{y - 52*s} L{x + 110*s},{y - 36*s} L{x + 78*s},{y - 36*s} Z" fill="#bfe3ff" stroke="{INK}" stroke-width="2.5"/>
+  <circle cx="{x + 32*s}" cy="{y}" r="{15*s}" fill="{INK}"/><circle cx="{x + 32*s}" cy="{y}" r="{6*s}" fill="#cfd8dc"/>
+  <circle cx="{x + 114*s}" cy="{y}" r="{15*s}" fill="{INK}"/><circle cx="{x + 114*s}" cy="{y}" r="{6*s}" fill="#cfd8dc"/>'''
+
+
+def kite(cx, cy, s=1.0):
+    return f'''
+  <path d="M{cx},{cy + 80*s} Q{cx - 30*s},{cy + 130*s} {cx + 10*s},{cy + 170*s} Q{cx + 40*s},{cy + 200*s} {cx},{cy + 240*s}" fill="none" stroke="{INK}" stroke-width="2"/>
+  <path d="M{cx - 12*s},{cy + 120*s} l12,8 -12,8 z M{cx + 4*s},{cy + 175*s} l12,8 -12,8 z M{cx - 4*s},{cy + 222*s} l12,8 -12,8 z" fill="{RED}"/>
+  <polygon points="{cx},{cy - 80*s} {cx + 60*s},{cy} {cx},{cy + 80*s} {cx - 60*s},{cy}" fill="#fdd835" stroke="{INK}" stroke-width="3"/>
+  <polygon points="{cx},{cy - 80*s} {cx + 60*s},{cy} {cx},{cy}" fill="{RED}"/>
+  <polygon points="{cx},{cy + 80*s} {cx - 60*s},{cy} {cx},{cy}" fill="{RED}"/>
+  <polygon points="{cx},{cy - 80*s} {cx + 60*s},{cy} {cx},{cy + 80*s} {cx - 60*s},{cy}" fill="none" stroke="{INK}" stroke-width="3"/>
+  <path d="M{cx},{cy - 80*s} L{cx},{cy + 80*s} M{cx - 60*s},{cy} L{cx + 60*s},{cy}" stroke="{INK}" stroke-width="2"/>'''
+
+
+def plane(x, y, s=1.0):
+    return f'''
+  <path d="M{x + 20*s},{y - 18*s} L{x + 6*s},{y - 52*s} L{x + 24*s},{y - 52*s} L{x + 44*s},{y - 18*s} Z" fill="{RED}" stroke="{INK}" stroke-width="3"/>
+  <path d="M{x},{y - 22*s} Q{x},{y - 36*s} {x + 20*s},{y - 36*s} L{x + 120*s},{y - 36*s} Q{x + 150*s},{y - 30*s} {x + 150*s},{y - 18*s} Q{x + 150*s},{y - 6*s} {x + 120*s},{y} L{x + 20*s},{y} Q{x},{y} {x},{y - 22*s} Z" fill="#eceff1" stroke="{INK}" stroke-width="3"/>
+  <path d="M{x + 60*s},{y - 18*s} L{x + 40*s},{y + 22*s} L{x + 64*s},{y + 22*s} L{x + 96*s},{y - 18*s} Z" fill="#1e88e5" stroke="{INK}" stroke-width="3"/>
+  <circle cx="{x + 108*s}" cy="{y - 22*s}" r="{5*s}" fill="#90caf9" stroke="{INK}" stroke-width="2"/>
+  <circle cx="{x + 90*s}" cy="{y - 22*s}" r="{5*s}" fill="#90caf9" stroke="{INK}" stroke-width="2"/>
+  <circle cx="{x + 72*s}" cy="{y - 22*s}" r="{5*s}" fill="#90caf9" stroke="{INK}" stroke-width="2"/>'''
+
+
+def balloon(cx, cy, r, color="#8e24aa", string_to=None):
+    sx, sy = string_to or (cx, cy + r * 3)
+    return (f'<path d="M{cx},{cy + r*1.25} Q{cx - 18},{(cy + sy)/2} {sx},{sy}" fill="none" stroke="{INK}" stroke-width="2"/>'
+            f'<ellipse cx="{cx}" cy="{cy}" rx="{r}" ry="{r*1.2}" fill="{color}" stroke="{INK}" stroke-width="3"/>'
+            f'<path d="M{cx - 7},{cy + r*1.32} L{cx + 7},{cy + r*1.32} L{cx},{cy + r*1.18} Z" fill="{color}" stroke="{INK}" stroke-width="2"/>'
+            f'<ellipse cx="{cx - r*.35}" cy="{cy - r*.45}" rx="{r*.18}" ry="{r*.3}" fill="#ffffff" opacity=".5"/>')
+
+
+def bubble(x, y, w, text, tail="left", size=22):
+    h = size * 1.9
+    tx = x + 24 if tail == "left" else x + w - 24
+    return (f'<path d="M{tx - 10},{y + h - 2} L{tx + (-14 if tail == "left" else 14)},{y + h + 20} L{tx + 12},{y + h - 2} Z" fill="#ffffff" stroke="{INK}" stroke-width="3"/>'
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h/2}" fill="#ffffff" stroke="{INK}" stroke-width="3"/>'
+            f'<rect x="{tx - 9}" y="{y + h - 6}" width="20" height="8" fill="#ffffff"/>'
+            f'<text x="{x + w/2}" y="{y + h/2 + size*.36}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="{size}" fill="{INK}">{text}</text>')
+
+
+def lesson3():
+    W, H = 1200, 700
+    b = [room(W, H, 470)]
+    b.append(f'''
+  <rect x="420" y="300" width="380" height="16" rx="4" fill="#ffffff" stroke="{INK}" stroke-width="3"/>
+  <path d="M450,316 L470,345 M770,316 L750,345" stroke="{INK}" stroke-width="4"/>
+  <rect x="890" y="60" width="160" height="120" rx="6" fill="#bfe3ff" stroke="{INK}" stroke-width="4"/>
+  <path d="M970,60 L970,180 M890,120 L1050,120" stroke="{INK}" stroke-width="4"/>
+  <ellipse cx="560" cy="615" rx="300" ry="62" fill="#ffcc80" stroke="#ffffff" stroke-width="5" stroke-dasharray="14 10"/>''')
+    b.append(kite(200, 170, 1.0))                     # zmeu: x 140–260, y 90–250 (+ coadă)
+    b.append(plane(460, 300, 1.0))                    # avion pe raft: x 460–610, y 248–322
+    b.append(teddy(700, 230, 1.0))                    # ursuleț pe raft: x 650–750, y 168–295
+    b.append(doll(330, 440, 1.25))                    # păpușă pe jos: x 285–375, y 370–550
+    b.append(ball(560, 590, 48))                      # minge: x 512–608, y 542–638
+    b.append(toy_car(700, 650, 1.0, "#e53935"))       # mașinuță: x 700–846, y 592–665
+    # cutia de jucării, cu balonul legat de ea
+    b.append(balloon(1040, 270, 52, "#8e24aa", string_to=(1030, 500)))   # balon: x 988–1092, y 207–340
+    b.append(f'''
+  <path d="M920,500 L1150,500 L1150,650 L920,650 Z" fill="#ffb74d" stroke="{INK}" stroke-width="3"/>
+  <path d="M912,500 L1158,500 L1170,470 L924,470 Z" fill="#ffa726" stroke="{INK}" stroke-width="3"/>
+  <text x="1035" y="590" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="40" fill="#ffffff" stroke="{INK}" stroke-width="1.5">TOYS</text>''')
+    # pisica doarme pe covor
+    b.append(f'''
+  <ellipse cx="150" cy="612" rx="78" ry="34" fill="{CAT}" stroke="{INK}" stroke-width="3"/>
+  {cat_head(95, 590, 30, eyes="closed", mouth="smile")}
+  <text x="120" y="530" font-family="Arial" font-size="26" font-weight="bold" fill="#7986cb">z z</text>''')
+    out = ROOT / "assets/lectii/engleza-u5-l1/scena.svg"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(svg(W, H, "".join(b)), encoding="utf-8")
+
+
+def write_story(folder, bodies):
+    folder = ROOT / folder
+    (folder / "cadre").mkdir(parents=True, exist_ok=True)
+    for i, body in enumerate(bodies, 1):
+        (folder / "cadre" / f"{i}.svg").write_text(svg(PW, PH, panel(i, body)), encoding="utf-8")
+    gap, pad = 20, 24
+    W, H = pad * 2 + PW * 2 + gap, pad * 2 + PH * 3 + gap * 2
+    page = "".join(
+        f'<svg x="{pad + (i % 2) * (PW + gap)}" y="{pad + (i // 2) * (PH + gap)}" width="{PW}" height="{PH}" viewBox="0 0 {PW} {PH}">'
+        f'<rect width="{PW}" height="{PH}" fill="#fff"/>{panel(i + 1, body)}</svg>' for i, body in enumerate(bodies))
+    (folder / "pagina.svg").write_text(svg(W, H, page, bg="#fffdf7"), encoding="utf-8")
+
+
+def lesson4():
+    fy = 340
+    sleeping_cat = lambda x, y, R: (f'<ellipse cx="{x + R*.9}" cy="{y + R*.55}" rx="{R*1.6}" ry="{R*.8}" fill="{CAT}" stroke="{INK}" stroke-width="3"/>'
+                                    + cat_head(x, y, R, eyes="closed", mouth="smile"))
+    p = []
+    # 1. șoriceii se joacă cu mingea
+    p.append(room(PW, PH, fy) + mouse(110, 405, 0.95, "cap") + mouse(390, 405, 0.95, "bow")
+             + ball(250, 190, 34) + '<path d="M150,250 Q200,170 225,185 M350,250 Q300,170 275,185" fill="none" stroke="#90a4ae" stroke-width="3" stroke-dasharray="6 8"/>'
+             + bubble(70, 40, 140, "Catch!"))
+    # 2. mingea se rostogolește spre pisică
+    p.append(room(PW, PH, fy) + mouse(80, 400, 0.85, "cap", scared=True) + mouse(150, 405, 0.85, "bow", scared=True)
+             + ball(270, 380, 30) + '<path d="M200,395 l-30,0 M205,375 l-26,-6 M205,410 l-26,6" stroke="#90a4ae" stroke-width="4"/>'
+             + sleeping_cat(400, 330, 45) + bubble(70, 40, 150, "Oh no!"))
+    # 3. mingea s-a oprit lângă pisica adormită; șoriceii merg în vârful picioarelor
+    p.append(room(PW, PH, fy) + sleeping_cat(300, 250, 90) + paws(300, 335, 90) + ball(130, 380, 30)
+             + mouse(60, 410, 0.7, "cap") + mouse(205, 410, 0.7, "bow")
+             + '<text x="420" y="90" font-family="Arial" font-size="28" font-weight="bold" fill="#7986cb">z z z</text>'
+             + bubble(70, 40, 190, "Be quiet!"))
+    # 4. pisica se trezește și vede mingea; șoriceii sunt speriați
+    p.append(room(PW, PH, fy) + f'<ellipse cx="380" cy="390" rx="140" ry="70" fill="{CAT}" stroke="{INK}" stroke-width="3"/>'
+             + cat_head(360, 210, 100, eyes="wide", mouth="o") + paws(360, 350, 100) + ball(170, 380, 32)
+             + mouse(50, 405, 0.7, "cap", scared=True) + mouse(110, 408, 0.7, "bow", scared=True))
+    # 5. pisica le dă mingea înapoi
+    p.append(room(PW, PH, fy) + f'<ellipse cx="400" cy="390" rx="130" ry="70" fill="{CAT}" stroke="{INK}" stroke-width="3"/>'
+             + cat_head(390, 220, 90, eyes="open", mouth="smile") + paws(360, 352, 90) + ball(210, 370, 32)
+             + '<path d="M260,345 l-30,-4 M262,370 l-32,0" stroke="#90a4ae" stroke-width="4"/>'
+             + mouse(70, 405, 0.8, "cap") + mouse(140, 408, 0.8, "bow") + bubble(240, 40, 220, "Here you are!", tail="right"))
+    # 6. se joacă toți trei
+    p.append(room(PW, PH, fy) + f'<ellipse cx="380" cy="380" rx="110" ry="60" fill="{CAT}" stroke="{INK}" stroke-width="3"/>'
+             + cat_head(380, 230, 80, eyes="open", mouth="smile") + paws(380, 345, 80)
+             + ball(230, 170, 32) + mouse(80, 405, 0.85, "cap") + mouse(170, 408, 0.85, "bow")
+             + bubble(70, 40, 160, "Thank you!") + bubble(300, 40, 170, "Let's play!", tail="right"))
+    write_story("assets/lectii/engleza-u5-l2", p)
+
+
 if __name__ == "__main__":
     lesson1()
     panels()
+    lesson3()
+    lesson4()
     print("Ilustrațiile au fost generate.")

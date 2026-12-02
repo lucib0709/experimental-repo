@@ -461,6 +461,74 @@ const BOOK_LESSONS = {
       ],
       words: [],
       extra: [["sock", "șosetă", "🧦"], ["red", "roșu", "🔴"], ["cat", "pisică", "🐱"], ["mouse / mice", "șoarece / șoareci", "🐭"]]
+    },
+    // ---- Lecții noi EduFun (desene și texte proprii, același format) ----
+    {
+      id: "u5-l1",
+      unit: 5, lesson: 1,
+      title: "My toys",
+      ro: "Jucăriile mele",
+      pages: "lecție EduFun",
+      image: "assets/lectii/engleza-u5-l1/scena.svg",
+      phrase: ["What's this? It's a ball.", "Ce este asta? Este o minge."],
+      tracks: [
+        { title: "Listen, point, and repeat.", ro: "Ascultă, arată cu degetul și repetă.", repeat: true,
+          lines: [{ en: "ball", ro: "minge", w: 0 }, { en: "doll", ro: "păpușă", w: 1 }, { en: "teddy bear", ro: "ursuleț", w: 2 },
+                  { en: "car", ro: "mașinuță", w: 3 }, { en: "kite", ro: "zmeu", w: 4 }, { en: "plane", ro: "avion", w: 5 },
+                  { en: "balloon", ro: "balon", w: 6 }, { en: "box", ro: "cutie", w: 7 }] },
+        { title: "Chant: What's this?", ro: "Cântecel – ascultă, apoi spune-l și tu.", rate: 0.95, gap: 250,
+          lines: [{ en: "What's this? It's a ball!", w: 0 }, { en: "What's this? It's a doll!", w: 1 },
+                  { en: "Teddy bear and kite and car,", w: 2 }, { en: "Toys, toys, here we are!", w: 7 }] },
+        { title: "Listen and repeat: What's this?", ro: "Întrebare și răspuns, de repetat.", repeat: true,
+          lines: [{ en: "What's this? It's a kite.", ro: "Ce e asta? E un zmeu.", w: 4 }, { en: "What's this? It's a plane.", ro: "Ce e asta? E un avion.", w: 5 },
+                  { en: "What's this? It's a car.", ro: "Ce e asta? E o mașinuță.", w: 3 }, { en: "What's this? It's a balloon.", ro: "Ce e asta? E un balon.", w: 6 }] }
+      ],
+      words: [
+        { en: "ball", ro: "minge", emo: "⚽", zones: [[42.5, 77.1, 50.8, 91.4]] },
+        { en: "doll", ro: "păpușă", emo: "🪆", zones: [[23.2, 52.3, 31.8, 78.3]] },
+        { en: "teddy bear", ro: "ursuleț", emo: "🧸", zones: [[54, 23.7, 62.7, 42.3]] },
+        { en: "car", ro: "mașinuță", emo: "🚗", zones: [[58.2, 84.3, 70.7, 95.1]] },
+        { en: "kite", ro: "zmeu", emo: "🪁", zones: [[11.7, 12.9, 21.7, 35.7]] },
+        { en: "plane", ro: "avion", emo: "✈️", zones: [[38.2, 35.1, 51, 46]] },
+        { en: "balloon", ro: "balon", emo: "🎈", zones: [[82.2, 29.3, 91.2, 48.9]] },
+        { en: "box", ro: "cutie", emo: "📦", zones: [[76, 66.9, 97.5, 93.1]] }
+      ],
+      extra: [["toys", "jucării", "🧸"], ["cat", "pisică", "🐱"]]
+    },
+    {
+      id: "u5-l2",
+      unit: 5, lesson: 2,
+      title: "The ball",
+      ro: "Mingea (poveste)",
+      pages: "lecție EduFun",
+      image: "assets/lectii/engleza-u5-l2/pagina.svg",
+      phrase: ["Here you are!", "Poftim!"],
+      phrases: [["Catch!", "Prinde!"], ["Oh no!", "Oh, nu!"], ["Be quiet!", "Liniște!"], ["Here you are!", "Poftim!"], ["Thank you!", "Mulțumesc!"], ["Let's play!", "Hai să ne jucăm!"]],
+      story: [
+        { img: "assets/lectii/engleza-u5-l2/cadre/1.svg", en: "The mice are playing with a ball. Catch!", ro: "Șoriceii se joacă cu o minge. Prinde!" },
+        { img: "assets/lectii/engleza-u5-l2/cadre/2.svg", en: "Oh no! The ball is rolling to the cat.", ro: "Oh, nu! Mingea se rostogolește spre pisică." },
+        { img: "assets/lectii/engleza-u5-l2/cadre/3.svg", en: "The cat is sleeping. Be quiet!", ro: "Pisica doarme. Liniște!" },
+        { img: "assets/lectii/engleza-u5-l2/cadre/4.svg", en: "The cat opens her eyes. She sees the ball.", ro: "Pisica deschide ochii. Vede mingea." },
+        { img: "assets/lectii/engleza-u5-l2/cadre/5.svg", en: "The cat pushes the ball. Here you are!", ro: "Pisica împinge mingea. Poftim!" },
+        { img: "assets/lectii/engleza-u5-l2/cadre/6.svg", en: "Thank you! Let's play!", ro: "Mulțumim! Hai să ne jucăm!" }
+      ],
+      actOut: "Jucați povestea cu o minge adevărată! Unul e pisica, doi sunt șoriceii. Spuneți „Catch!”, „Be quiet!”, „Here you are!” și „Thank you!”.",
+      tracks: [
+        { title: "Listen to the story.", ro: "Ascultă povestea – cadrele se schimbă singure.", frames: true, gap: 900,
+          lines: [{ en: "The mice are playing with a ball. Catch!", ro: "Șoriceii se joacă cu o minge. Prinde!", frame: 0 },
+                  { en: "Oh no! The ball is rolling to the cat.", ro: "Oh, nu! Mingea se rostogolește spre pisică.", frame: 1 },
+                  { en: "The cat is sleeping. Be quiet!", ro: "Pisica doarme. Liniște!", frame: 2 },
+                  { en: "The cat opens her eyes. She sees the ball.", ro: "Pisica deschide ochii. Vede mingea.", frame: 3 },
+                  { en: "The cat pushes the ball. Here you are!", ro: "Pisica împinge mingea. Poftim!", frame: 4 },
+                  { en: "Thank you! Let's play!", ro: "Mulțumim! Hai să ne jucăm!", frame: 5 }] },
+        { title: "Listen and repeat.", ro: "Ascultă și repetă expresiile.", repeat: true,
+          lines: [{ en: "Catch!", ro: "Prinde!" }, { en: "Be quiet!", ro: "Liniște!" }, { en: "Here you are!", ro: "Poftim!" },
+                  { en: "Thank you!", ro: "Mulțumesc!" }, { en: "Let's play!", ro: "Hai să ne jucăm!" }] },
+        { title: "Chant: Roll the ball", ro: "Cântecel – ascultă, apoi spune-l și tu.", rate: 0.95, gap: 250,
+          lines: ["Roll, roll, roll the ball,", "Don't wake up the cat at all!", "Here you are! Thank you, friend!", "Let's play together till the end!"] }
+      ],
+      words: [],
+      extra: [["ball", "minge", "⚽"], ["cat", "pisică", "🐱"], ["mouse / mice", "șoarece / șoareci", "🐭"], ["play", "a se juca", "🎲"]]
     }
   ]
 };
