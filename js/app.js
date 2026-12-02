@@ -40,6 +40,17 @@
     speechSynthesis.speak(u);
   };
   let currentSubject = null;
+  let playToken = 0; // se schimbă la oprire / navigare, ca să întrerupă pistele în curs
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const sayAsync = (text, lang, rate = 0.85) => new Promise(res => {
+    if (!("speechSynthesis" in window)) return setTimeout(res, 800);
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang; u.rate = rate; if (voices[lang]) u.voice = voices[lang];
+    let done = false; const fin = () => { if (!done) { done = true; res(); } };
+    u.onend = fin; u.onerror = fin;
+    setTimeout(fin, 1500 + text.length * 120); // siguranță dacă browserul nu trimite „onend”
+    speechSynthesis.speak(u);
+  });
   const speakBtn = (text) => currentSubject && currentSubject.speakLang
     ? `<button class="speak" data-say="${esc(text)}" aria-label="Ascultă: ${esc(text)}">🔊</button>` : "";
 
@@ -186,7 +197,7 @@
         <span class="mode-msg" id="modeMsg">Apasă pe un cuvânt sau pe un obiect din imagine.</span>
       </div>
       <div class="scene" id="scene">
-        <img src="${lesson.image}" alt="${esc(lesson.title)} – pagina din manual">
+        <img src="${lesson.image}" alt="${esc(lesson.title)} – ilustrația lecției">
         ${zonesHtml}
       </div>` : "";
 
@@ -205,6 +216,15 @@
         <h2>${esc(lesson.title)} <span class="ro">– ${esc(lesson.ro)}</span></h2>
         <p class="key-phrase">${speakBtn(lesson.phrase[0])}<b>${esc(lesson.phrase[0])}</b> <span class="ro">${esc(lesson.phrase[1])}</span></p>
       </div>
+      <h3 class="section-title">🎧 Ascultă</h3>
+      <div class="audio-list">
+        ${(lesson.tracks || []).map((t, i) => `
+          <div class="audio-item">
+            <button class="play" data-t="${i}" aria-label="Pornește: ${esc(t.title)}">▶</button>
+            <div><b>${esc(t.title)}</b><span class="ro">${esc(t.ro)}</span></div>
+          </div>`).join("")}
+      </div>
+      <div class="now-playing" id="nowPlaying" hidden></div>
       ${sceneHtml}
       ${storyHtml}
 
@@ -219,28 +239,58 @@
 
       ${lesson.actOut ? `<div class="act-out">🎭 <div><b>Act out the story</b><br>${esc(lesson.actOut)}</div></div>` : ""}
 
-      <h3 class="section-title">🎧 Ascultă</h3>
-      <div class="audio-list">
-        ${lesson.audio.map(a => `
-          <div class="audio-item">
-            <div><b>${esc(a.title)}</b>${a.ro ? `<span class="ro">${esc(a.ro)}</span>` : ""}</div>
-            <audio controls preload="metadata" src="${a.src}"></audio>
-          </div>`).join("")}
-      </div>
 
       <nav class="lesson-nav">
         ${prev ? `<a class="btn" href="#/${subject.id}/${grade.id}/book/${prev.id}">← ${esc(prev.title)}</a>` : "<span></span>"}
         ${next ? `<a class="btn" href="#/${subject.id}/${grade.id}/book/${next.id}">${esc(next.title)} →</a>` : ""}
       </nav>`;
 
+    let flashWord = () => {}, showFrame = () => {};
     if (hasScene) setupScene();
     if (story.length) setupStory();
+    setupTracks();
+
+    // --- piste audio citite de browser (text original, fără înregistrări din manual) ---
+    function setupTracks() {
+      const box = panel.querySelector("#nowPlaying");
+      const buttons = panel.querySelectorAll(".play");
+      const stop = () => {
+        playToken++; if ("speechSynthesis" in window) speechSynthesis.cancel();
+        buttons.forEach(b => { b.textContent = "▶"; b.classList.remove("on"); });
+        box.hidden = true; box.innerHTML = "";
+      };
+      buttons.forEach(b => b.onclick = async () => {
+        const wasOn = b.classList.contains("on");
+        stop();
+        if (wasOn) return;
+        const track = lesson.tracks[+b.dataset.t];
+        const token = playToken;
+        b.textContent = "■"; b.classList.add("on");
+        box.hidden = false;
+        if (track.frames && story.length) showFrame(0);
+        for (const line of track.lines) {
+          const l = typeof line === "string" ? { en: line } : line;
+          if (token !== playToken) return;
+          if (l.w !== undefined) flashWord(l.w);
+          if (l.frame !== undefined) showFrame(l.frame);
+          box.innerHTML = `<div class="np-en">${esc(l.en)}</div>${l.ro ? `<div class="np-ro">${esc(l.ro)}</div>` : ""}`;
+          await sayAsync(l.en, subject.speakLang, track.rate || 0.85);
+          if (token !== playToken) return;
+          if (track.repeat) {
+            box.insertAdjacentHTML("beforeend", `<div class="np-repeat">🗣️ Acum tu! Repetă.</div>`);
+            await wait(track.pause || 2200);
+          } else await wait(track.gap || 350);
+        }
+        if (token === playToken) { stop(); }
+      });
+    }
 
     // --- imagine cu zone: Explorează / Find it! ---
     function setupScene() {
       const scene = panel.querySelector("#scene"), msg = panel.querySelector("#modeMsg");
       let mode = "explore", target = -1, found = 0, tries = 0, order = [];
       const flash = (wi, cls) => scene.querySelectorAll(`.zone[data-w="${wi}"]`).forEach(z => { z.classList.remove(cls); void z.offsetWidth; z.classList.add(cls); });
+      flashWord = (wi) => { clearZones(); flash(wi, "show"); };
       const clearZones = () => scene.querySelectorAll(".zone").forEach(z => z.classList.remove("show", "ok", "bad"));
       const ask = () => {
         if (!order.length) {
@@ -292,6 +342,11 @@
       const box = panel.querySelector("#storyBox");
       let cur = 0;
 
+      showFrame = (i) => {
+        cur = i;
+        panel.querySelectorAll("[data-smode]").forEach(x => x.setAttribute("aria-pressed", x.dataset.smode === "read"));
+        showRead();
+      };
       const showRead = () => {
         const f = story[cur];
         box.innerHTML = `
@@ -341,7 +396,7 @@
         });
       };
 
-      const showPage = () => { box.innerHTML = `<div class="scene"><img src="${lesson.image}" alt="${esc(lesson.title)} – pagina din manual"></div>`; };
+      const showPage = () => { box.innerHTML = `<div class="scene"><img src="${lesson.image}" alt="${esc(lesson.title)} – ilustrația lecției"></div>`; };
 
       panel.querySelectorAll("[data-smode]").forEach(b => b.onclick = () => {
         panel.querySelectorAll("[data-smode]").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -525,6 +580,7 @@
 
   // ---------- rutare: #/<materie>/<clasă>/<tab> ----------
   function route() {
+    playToken++;
     if ("speechSynthesis" in window) speechSynthesis.cancel();
     let [, sId, gId, tab, sub] = location.hash.split("/");
     if (sId === "clasa") sId = "engleza"; // linkuri vechi: #/clasa/<id>/<tab>

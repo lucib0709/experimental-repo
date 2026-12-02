@@ -391,7 +391,7 @@ const GRAMMAR_QUIZ = {
   ]
 };
 
-// Lecții din manual: pagina din carte + audio + zone pe imagine pentru jocul „Find it!”.
+// Lecții după manual: ilustrații originale (generate cu tools/ilustratii.py) + audio + zone pe imagine pentru jocul „Find it!”.
 // Zonele sunt dreptunghiuri în procente din imagine: [x1, y1, x2, y2].
 const BOOK_LESSONS = {
   clasa2: [
@@ -401,20 +401,28 @@ const BOOK_LESSONS = {
       title: "Dressing up",
       ro: "Ne costumăm",
       pages: "pag. 34–35",
-      image: "assets/lectii/engleza-u4-l1/pagina.jpg",
+      image: "assets/lectii/engleza-u4-l1/scena.svg",
       phrase: ["Where's my T-shirt?", "Unde e tricoul meu?"],
-      audio: [
-        { src: "assets/lectii/engleza-u4-l1/audio-25.mp3", title: "Listen, point, and repeat.", ro: "Ascultă, arată cu degetul și repetă." },
-        { src: "assets/lectii/engleza-u4-l1/audio-24.mp3", title: "Listen, then say the chant.", ro: "Ascultă, apoi spune cântecelul." },
-        { src: "assets/lectii/engleza-u4-l1/audio-26.mp3", title: "Audio suplimentar", ro: "Încă o pistă pentru lecția aceasta." }
+      // Piste citite de vocea browserului. Textele sunt scrise pentru aplicație (nu sunt din manual).
+      // w = indexul cuvântului de evidențiat pe imagine
+      tracks: [
+        { title: "Listen, point, and repeat.", ro: "Ascultă, arată cu degetul și repetă.", repeat: true,
+          lines: [{ en: "T-shirt", ro: "tricou", w: 0 }, { en: "skirt", ro: "fustă", w: 1 }, { en: "shoe", ro: "pantof", w: 2 },
+                  { en: "hat", ro: "pălărie", w: 3 }, { en: "jumper", ro: "pulover", w: 4 }, { en: "sock", ro: "șosetă", w: 5 }] },
+        { title: "Chant: Where's my hat?", ro: "Cântecel – ascultă, apoi spune-l și tu.", rate: 0.95, gap: 250,
+          lines: [{ en: "Where's my T-shirt? Where's my hat?", w: 3 }, { en: "Where's my jumper? Where's my cat?", w: 4 },
+                  { en: "Skirt and shoe, sock and hat,", w: 5 }, { en: "Dressing up, and that is that!" }] },
+        { title: "Listen and repeat: Where's my ...?", ro: "Întrebări de repetat.", repeat: true,
+          lines: [{ en: "Where's my T-shirt?", ro: "Unde e tricoul meu?", w: 0 }, { en: "Where's my skirt?", ro: "Unde e fusta mea?", w: 1 },
+                  { en: "Where's my hat?", ro: "Unde e pălăria mea?", w: 3 }, { en: "Where's my sock?", ro: "Unde e șoseta mea?", w: 5 }] }
       ],
       words: [
-        { en: "T-shirt", ro: "tricou", emo: "👕", zones: [[9.3, 42.4, 21.9, 66.9], [27, 47.5, 36.5, 51.8]] },
-        { en: "skirt", ro: "fustă", emo: "👗", zones: [[32.1, 52, 45.4, 71.2]] },
-        { en: "shoe", ro: "pantof", emo: "👠", zones: [[45.4, 55, 50.4, 69.5], [9.3, 78.5, 15, 85.5]] },
-        { en: "hat", ro: "pălărie", emo: "👒", zones: [[57, 42.4, 71.3, 65.5]] },
-        { en: "jumper", ro: "pulover", emo: "🧶", zones: [[62, 74.1, 86.3, 91.4]] },
-        { en: "sock", ro: "șosetă", emo: "🧦", zones: [[86.5, 78.4, 94.1, 91.4], [80.6, 39.6, 83.8, 48.5]] }
+        { en: "T-shirt", ro: "tricou", emo: "👕", zones: [[17.1, 40.9, 32.9, 60.7], [41.3, 41.9, 52.1, 54]] },
+        { en: "skirt", ro: "fustă", emo: "👗", zones: [[40.4, 54.3, 52.9, 70.3]] },
+        { en: "shoe", ro: "pantof", emo: "👠", zones: [[43, 79.5, 50.6, 85.5], [33, 90, 39.8, 96.5], [20.2, 78.6, 30, 84]] },
+        { en: "hat", ro: "pălărie", emo: "👒", zones: [[56, 70, 70.8, 86.5]] },
+        { en: "jumper", ro: "pulover", emo: "🧶", zones: [[71.8, 79.5, 89.8, 96]] },
+        { en: "sock", ro: "șosetă", emo: "🧦", zones: [[91.4, 82.6, 98.2, 97], [76.8, 48, 81.4, 61]] }
       ],
       extra: [["dressing up", "a se costuma / a se îmbrăca în haine de joacă", "🎭"], ["having fun", "a se distra", "🎉"]]
     }
@@ -424,24 +432,32 @@ const BOOK_LESSONS = {
       title: "The red socks",
       ro: "Șosetele roșii (poveste)",
       pages: "pag. 36",
-      image: "assets/lectii/engleza-u4-l2/pagina.jpg",
+      image: "assets/lectii/engleza-u4-l2/pagina.svg",
       phrase: ["Be careful!", "Ai grijă!"],
       phrases: [["Be careful!", "Ai grijă!"], ["Here you are.", "Poftim. / Ia de aici."], ["One red sock.", "O șosetă roșie."], ["Two red socks.", "Două șosete roșii."]],
       // descrieri simple ale imaginilor (scrise pentru aplicație, nu textul din manual)
       story: [
-        { img: "assets/lectii/engleza-u4-l2/cadre/1.jpg", en: "The cat is sleeping. The mice are scared.", ro: "Pisica doarme. Șoriceii sunt speriați." },
-        { img: "assets/lectii/engleza-u4-l2/cadre/2.jpg", en: "A mouse climbs up the drawers.", ro: "Un șoricel se cațără pe sertare." },
-        { img: "assets/lectii/engleza-u4-l2/cadre/3.jpg", en: "The mice find red socks.", ro: "Șoriceii găsesc șosete roșii." },
-        { img: "assets/lectii/engleza-u4-l2/cadre/4.jpg", en: "One red sock is walking! The cat opens one eye.", ro: "O șosetă roșie merge! Pisica deschide un ochi." },
-        { img: "assets/lectii/engleza-u4-l2/cadre/5.jpg", en: "Two red socks! The cat is surprised.", ro: "Două șosete roșii! Pisica e mirată." },
-        { img: "assets/lectii/engleza-u4-l2/cadre/6.jpg", en: "The mice are safe in their house.", ro: "Șoriceii sunt în siguranță în căsuța lor." }
+        { img: "assets/lectii/engleza-u4-l2/cadre/1.svg", en: "The cat is sleeping. The mice are scared.", ro: "Pisica doarme. Șoriceii sunt speriați." },
+        { img: "assets/lectii/engleza-u4-l2/cadre/2.svg", en: "A mouse climbs up the drawers.", ro: "Un șoricel se cațără pe sertare." },
+        { img: "assets/lectii/engleza-u4-l2/cadre/3.svg", en: "The mice find red socks.", ro: "Șoriceii găsesc șosete roșii." },
+        { img: "assets/lectii/engleza-u4-l2/cadre/4.svg", en: "One red sock is walking! The cat opens one eye.", ro: "O șosetă roșie merge! Pisica deschide un ochi." },
+        { img: "assets/lectii/engleza-u4-l2/cadre/5.svg", en: "Two red socks! The cat is surprised.", ro: "Două șosete roșii! Pisica e mirată." },
+        { img: "assets/lectii/engleza-u4-l2/cadre/6.svg", en: "The mice are safe in their house.", ro: "Șoriceii sunt în siguranță în căsuța lor." }
       ],
       actOut: "Jucați povestea! Unul e pisica, doi sunt șoriceii. Spuneți „Be careful!” când pisica se uită și „Here you are.” când dați șoseta.",
-      audio: [
-        { src: "assets/lectii/engleza-u4-l2/audio-27.mp3", title: "Pista 1", ro: "Ascultă și urmărește povestea." },
-        { src: "assets/lectii/engleza-u4-l2/audio-28.mp3", title: "Pista 2", ro: "" },
-        { src: "assets/lectii/engleza-u4-l2/audio-29.mp3", title: "Pista 3", ro: "" },
-        { src: "assets/lectii/engleza-u4-l2/audio-30.mp3", title: "Pista 4", ro: "" }
+      tracks: [
+        { title: "Listen to the story.", ro: "Ascultă povestea – cadrele se schimbă singure.", frames: true, gap: 900,
+          lines: [{ en: "The cat is sleeping. The mice are scared.", ro: "Pisica doarme. Șoriceii sunt speriați.", frame: 0 },
+                  { en: "A mouse climbs up the drawers.", ro: "Un șoricel se cațără pe sertare.", frame: 1 },
+                  { en: "The mice find red socks.", ro: "Șoriceii găsesc șosete roșii.", frame: 2 },
+                  { en: "One red sock is walking! The cat opens one eye.", ro: "O șosetă roșie merge! Pisica deschide un ochi.", frame: 3 },
+                  { en: "Two red socks! The cat is surprised.", ro: "Două șosete roșii! Pisica e mirată.", frame: 4 },
+                  { en: "The mice are safe in their house.", ro: "Șoriceii sunt în siguranță în căsuța lor.", frame: 5 }] },
+        { title: "Listen and repeat.", ro: "Ascultă și repetă expresiile.", repeat: true,
+          lines: [{ en: "Be careful!", ro: "Ai grijă!" }, { en: "Here you are.", ro: "Poftim." },
+                  { en: "One red sock.", ro: "O șosetă roșie." }, { en: "Two red socks.", ro: "Două șosete roșii." }] },
+        { title: "Chant: One red sock", ro: "Cântecel – ascultă, apoi spune-l și tu.", rate: 0.95, gap: 250,
+          lines: ["One red sock, two red socks,", "Walking, walking, tick-tock-tock.", "Be careful, little mouse!", "Here you are! Run to the house!"] }
       ],
       words: [],
       extra: [["sock", "șosetă", "🧦"], ["red", "roșu", "🔴"], ["cat", "pisică", "🐱"], ["mouse / mice", "șoarece / șoareci", "🐭"]]
